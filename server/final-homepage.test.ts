@@ -29,4 +29,18 @@ describe("COIN LOTTO v5 homepage preview", () => {
     expect(home).toContain("COIN LOTTO 최종 v5 초기화면 미리보기");
     expect(home).toContain("allow=\"clipboard-write\"");
   });
+
+  it("moves only the standalone HTML navigation to the mobile bottom safely", () => {
+    const html = readFileSync(finalHtmlPath, "utf8");
+    const home = readFileSync(homeComponentPath, "utf8");
+
+    expect(html).toContain("@media (max-width: 768px)");
+    expect(html).toContain(".top-tabs {");
+    expect(html).toContain("position: fixed;");
+    expect(html).toContain("bottom: 0;");
+    expect(html).toContain("padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px))");
+    expect(html).toContain("bottom: calc(82px + env(safe-area-inset-bottom, 0px))");
+    expect(home).toContain("bottom-[calc(88px+env(safe-area-inset-bottom,0px))]");
+    expect(home).toContain("sm:bottom-3");
+  });
 });

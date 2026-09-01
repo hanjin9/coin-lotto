@@ -23,7 +23,7 @@ export default function Home() {
         href={FINAL_HTML_PATH}
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-3 right-3 z-[600] inline-flex items-center gap-2 rounded-lg border border-yellow-400/50 bg-black/80 px-3 py-2 text-xs font-semibold text-yellow-300 shadow-lg backdrop-blur transition hover:bg-yellow-400/20 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+        className="fixed bottom-[calc(88px+env(safe-area-inset-bottom,0px))] right-3 z-[600] inline-flex items-center gap-2 rounded-lg border border-yellow-400/50 bg-black/80 px-3 py-2 text-xs font-semibold text-yellow-300 shadow-lg backdrop-blur transition hover:bg-yellow-400/20 focus:outline-none focus:ring-2 focus:ring-yellow-300 sm:bottom-3"
       >
         원본 HTML 열기
         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
