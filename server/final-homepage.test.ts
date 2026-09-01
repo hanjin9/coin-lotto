@@ -42,5 +42,11 @@ describe("COIN LOTTO v5 homepage preview", () => {
     expect(html).toContain("bottom: calc(82px + env(safe-area-inset-bottom, 0px))");
     expect(home).toContain("bottom-[calc(88px+env(safe-area-inset-bottom,0px))]");
     expect(home).toContain("sm:bottom-3");
+    expect(html).toContain("transition:color .3s ease,background-color .3s ease");
+    expect(html).toContain(".top-tab.on .tab-ico {");
+    expect(html).toContain("filter: drop-shadow(0 0 7px rgba(255, 215, 0, .8));");
+    expect(html).toContain(".top-tab.on .tab-txt {");
+    expect(html).toContain("text-shadow: 0 0 9px rgba(255, 215, 0, .58);");
+    expect(html).toContain("transform: translateY(1px) scale(.96);");
   });
 });
