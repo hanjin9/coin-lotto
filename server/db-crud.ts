@@ -14,6 +14,7 @@ import {
   users,
 } from '../drizzle/schema';
 import { getDb } from './db';
+import { randomBytes } from 'node:crypto';
 
 export async function createUser(userData: {
   openId?: string;
@@ -212,11 +213,18 @@ export async function createTransaction(txData: {
   const db = await getDb();
   if (!db) return null;
 
+  const legacyHash = txData.txHash ?? `0x${randomBytes(32).toString('hex')}`;
+  const zeroAddress = '0x0000000000000000000000000000000000000000';
+
   await db.insert(transactions).values({
     userId: txData.userId,
+    hash: legacyHash,
+    from: zeroAddress,
+    to: zeroAddress,
+    value: txData.amount,
     amount: txData.amount,
     currency: txData.currency,
-    txHash: txData.txHash ?? null,
+    txHash: legacyHash,
     status: txData.status ?? 'pending',
     retryCount: txData.retryCount ?? 0,
     maxRetries: 3,
@@ -231,7 +239,7 @@ export async function createTransaction(txData: {
   const created = await db
     .select()
     .from(transactions)
-    .where(eq(transactions.txHash, txData.txHash ?? ''))
+    .where(eq(transactions.hash, legacyHash))
     .limit(1);
 
   return created[0] ?? null;

@@ -5,7 +5,7 @@
 
 import { getDb } from './db';
 import { draws, tickets, transactions, users } from '../drizzle/schema';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gt, lte } from 'drizzle-orm';
 import { DepositTransaction } from './mempool-watcher';
 
 /**
@@ -39,8 +39,22 @@ export async function processDepositToTicket(
       return null;
     }
 
-    // 2-1. 현재 진행 중 회차 확인
-    const activeDraws = await db.select().from(draws).orderBy(desc(draws.drawNumber)).limit(1);
+    // 2-1. 지정 회차 또는 현재 유효한 활성 회차 확인
+    const now = new Date();
+    const activeDraws = deposit.drawId
+      ? await db.select().from(draws).where(eq(draws.id, deposit.drawId)).limit(1)
+      : await db
+          .select()
+          .from(draws)
+          .where(
+            and(
+              eq(draws.status, 'active'),
+              lte(draws.startTime, now),
+              gt(draws.endTime, now),
+            ),
+          )
+          .orderBy(desc(draws.drawNumber))
+          .limit(1);
     const activeDraw = activeDraws[0] ?? null;
     if (!activeDraw) {
       console.warn('⚠️ 활성 회차가 없어 응모권을 발급할 수 없음');
@@ -50,6 +64,10 @@ export async function processDepositToTicket(
     // 3. 거래 DB에 저장
     await db.insert(transactions).values({
       userId: user.id,
+      hash: deposit.hash,
+      from: deposit.from,
+      to: deposit.to,
+      value: deposit.value.toString(),
       amount: deposit.value.toString(),
       currency: 'worldcoin',
       txHash: deposit.hash,
@@ -161,6 +179,7 @@ export async function findOrCreateUserByWallet(
     await db.insert(users).values({
       openId: tempOpenId,
       name: `User_${walletAddress.slice(0, 6)}`,
+      walletAddress,
       email: null,
       loginMethod: 'wallet',
       role: 'user',

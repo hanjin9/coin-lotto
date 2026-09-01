@@ -154,8 +154,8 @@ const PaymentStatistics: React.FC = () => {
               variant={period === p ? 'default' : 'outline'}
               className={
                 period === p
-                  ? 'bg-yellow-500 hover:bg-yellow-600 text-black'
-                  : 'border-gray-600 text-gray-300 hover:bg-slate-800'
+                  ? 'bg-yellow-500 hover:bg-yellow-600 hover:brightness-110 transition-all duration-300 ease-out text-black'
+                  : 'border-gray-600 text-gray-300 hover:bg-slate-800 hover:brightness-110 transition-all duration-300 ease-out'
               }
             >
               {p === 'daily' ? '일일' : p === 'weekly' ? '주간' : '월간'}
@@ -164,7 +164,7 @@ const PaymentStatistics: React.FC = () => {
           <Button
             onClick={handleExportCSV}
             disabled={isLoading}
-            className="ml-auto bg-green-600 hover:bg-green-700 text-white"
+            className="ml-auto bg-green-600 hover:bg-green-700 hover:brightness-110 transition-all duration-300 ease-out text-white"
           >
             {isLoading ? '내보내기 중...' : 'CSV 내보내기'}
           </Button>

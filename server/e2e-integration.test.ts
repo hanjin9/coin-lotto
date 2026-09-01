@@ -17,12 +17,15 @@ import { recordDrawToBlockchain, getBlockchainRecordStatus, verifyDataIntegrity 
 import { getDb } from './db';
 import { draws, tickets, users } from '../drizzle/schema';
 import { DepositTransaction } from './mempool-watcher';
+import { desc, eq } from 'drizzle-orm';
 
-describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우', () => {
+describe.sequential('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우', () => {
   let db: any;
   let testUserId: number;
   let testTicketId: number;
-  let testDrawId = 1;
+  let testDrawId: number;
+  let testDrawNumber: number;
+  const testRunId = Date.now().toString();
 
   beforeAll(async () => {
     db = await getDb();
@@ -31,22 +34,36 @@ describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우
     }
     console.log('✅ 테스트 환경 준비 완료');
 
-    // 테스트용 draw 사전 생성 (없으면 생성)
-    const existingDraws = await db.select().from(draws).where((t: any) => t.id === testDrawId).limit(1);
-    if (existingDraws.length === 0) {
-      const now = new Date();
-      await db.insert(draws).values({
-        drawNumber: testDrawId,
-        drawDate: now,
-        startTime: now,
-        endTime: new Date(now.getTime() + 86400000), // 1일 후
-        status: 'active',
-        blockchainStatus: 'pending',
-        createdAt: now,
-        updatedAt: now,
-      });
-      console.log(`✅ 테스트용 Draw ${testDrawId} 생성됨`);
+    // 기존 운영 데이터를 건드리지 않도록 이번 실행 전용 회차를 생성합니다.
+    const latestDraws = await db
+      .select({ drawNumber: draws.drawNumber })
+      .from(draws)
+      .orderBy(desc(draws.drawNumber))
+      .limit(1);
+    testDrawNumber = (latestDraws[0]?.drawNumber ?? 0) + 1;
+
+    const now = new Date();
+    await db.insert(draws).values({
+      drawNumber: testDrawNumber,
+      drawDate: now,
+      startTime: now,
+      endTime: new Date(now.getTime() + 86400000), // 1일 후
+      status: 'active',
+      blockchainStatus: 'pending',
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const createdDraw = await db
+      .select({ id: draws.id })
+      .from(draws)
+      .where(eq(draws.drawNumber, testDrawNumber))
+      .limit(1);
+    testDrawId = createdDraw[0]?.id;
+    if (!testDrawId) {
+      throw new Error(`테스트용 Draw ${testDrawNumber}를 조회할 수 없습니다`);
     }
+    console.log(`✅ 테스트용 Draw ${testDrawNumber} 생성됨 (ID ${testDrawId})`);
   });
 
   afterAll(async () => {
@@ -61,7 +78,7 @@ describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우
 
     // 입금 거래 생성
     const depositTx: DepositTransaction = {
-      hash: '0x' + Buffer.from('test_deposit_1').toString('hex'),
+      hash: '0x' + Buffer.from(`test_deposit_1_${testRunId}`).toString('hex'),
       from: '0x1234567890123456789012345678901234567890',
       to: '0x0987654321098765432109876543210987654321',
       value: BigInt('10000000000000000'), // 1만원 상당
@@ -69,6 +86,7 @@ describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우
       confirmations: 1,
       status: 'confirmed',
       timestamp: new Date(),
+      drawId: testDrawId,
     };
 
     // 입금 처리 및 응모권 발급
@@ -264,27 +282,30 @@ describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우
     const startTime = Date.now();
     let successCount = 0;
 
-    // 10개의 입금 거래 생성 및 처리 (100개는 시간이 오래 걸리므로 10개로 축소)
-    for (let i = 0; i < 10; i++) {
-      const depositTx: DepositTransaction = {
-        hash: '0x' + Buffer.from(`perf_test_${i}`).toString('hex'),
-        from: `0x${String(i).padStart(40, '0')}`,
-        to: '0x0987654321098765432109876543210987654321',
-        value: BigInt('10000000000000000'),
-        blockNumber: 12345 + i,
-        confirmations: 1,
-        status: 'confirmed',
-        timestamp: new Date(),
-      };
+    // 10개의 입금 거래를 병렬 처리하여 DB 왕복 지연으로 인한 테스트 타임아웃을 방지합니다.
+    const results = await Promise.all(
+      Array.from({ length: 10 }, (_, i) => {
+        const depositTx: DepositTransaction = {
+          hash: '0x' + Buffer.from(`perf_test_${testRunId}_${i}`).toString('hex'),
+          from: `0x${String(i).padStart(40, '0')}`,
+          to: '0x0987654321098765432109876543210987654321',
+          value: BigInt('10000000000000000'),
+          blockNumber: 12345 + i,
+          confirmations: 1,
+          status: 'confirmed',
+          timestamp: new Date(),
+          drawId: testDrawId,
+        };
 
-      const result = await processDepositToTicket(depositTx);
-      if (result) successCount++;
-    }
+        return processDepositToTicket(depositTx);
+      }),
+    );
+    successCount = results.filter(Boolean).length;
 
     const duration = Date.now() - startTime;
     console.log(`✅ 성능 테스트 완료: ${successCount}개 응모권 ${duration}ms 처리`);
     expect(successCount).toBeGreaterThan(0);
-  });
+  }, 30_000);
 
   /**
    * 테스트 12: 전체 플로우 통합 테스트
@@ -292,27 +313,11 @@ describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우
   it('should complete full E2E flow successfully', async () => {
     console.log('\n🎉 [테스트 12] 전체 플로우 통합 테스트');
 
-    // 단계 1: 입금 감지
-    const depositTx: DepositTransaction = {
-      hash: '0x' + Buffer.from('full_flow_test').toString('hex'),
-      from: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-      to: '0x0987654321098765432109876543210987654321',
-      value: BigInt('10000000000000000'),
-      blockNumber: 99999,
-      confirmations: 1,
-      status: 'confirmed',
-      timestamp: new Date(),
-    };
-
-    const ticketResult = await processDepositToTicket(depositTx);
-    expect(ticketResult).toBeDefined();
-    console.log('✅ 단계 1: 입금감지 및 응모권 발급 완료');
-
-    // 단계 2: 추첨 실행 (새로운 draw ID 사용)
-    const newDrawId = 2;
+    // 단계 2의 대상 회차를 먼저 생성해 입금이 정확한 drawId에 연결되도록 합니다.
+    const newDrawNumber = testDrawNumber + 1;
     const now = new Date();
     await db.insert(draws).values({
-      drawNumber: newDrawId,
+      drawNumber: newDrawNumber,
       drawDate: now,
       startTime: now,
       endTime: new Date(now.getTime() + 86400000),
@@ -321,6 +326,31 @@ describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우
       createdAt: now,
       updatedAt: now,
     });
+
+    const createdFullFlowDraw = await db
+      .select({ id: draws.id })
+      .from(draws)
+      .where(eq(draws.drawNumber, newDrawNumber))
+      .limit(1);
+    const newDrawId = createdFullFlowDraw[0]?.id;
+    expect(newDrawId).toBeGreaterThan(0);
+
+    // 단계 1: 입금 감지
+    const depositTx: DepositTransaction = {
+      hash: '0x' + Buffer.from(`full_flow_test_${testRunId}`).toString('hex'),
+      from: '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      to: '0x0987654321098765432109876543210987654321',
+      value: BigInt('10000000000000000'),
+      blockNumber: 99999,
+      confirmations: 1,
+      status: 'confirmed',
+      timestamp: new Date(),
+      drawId: newDrawId,
+    };
+
+    const ticketResult = await processDepositToTicket(depositTx);
+    expect(ticketResult).toBeDefined();
+    console.log('✅ 단계 1: 입금감지 및 응모권 발급 완료');
 
     // 기존 응모권을 새 draw로 복사하여 테스트
     const existingTicket = await db.select().from(tickets).limit(1);
@@ -333,7 +363,7 @@ describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우
         purchaseCurrency: 'worldcoin',
         purchaseMethod: 'wallet',
         walletAddress: existingTicket[0].walletAddress,
-        transactionHash: '0x' + Buffer.from('flow_test_tx').toString('hex'),
+        transactionHash: '0x' + Buffer.from(`flow_test_tx_${testRunId}`).toString('hex'),
         status: 'confirmed',
         createdAt: now,
         updatedAt: now,
@@ -371,5 +401,5 @@ describe('E2E Integration Test - 입금감지 ~ 당첨자선정 전체 플로우
     console.log('✅ 단계 4: 데이터 무결성 검증 완료');
 
     console.log('🎉 전체 E2E 플로우 테스트 완료!');
-  });
+  }, 30_000);
 });

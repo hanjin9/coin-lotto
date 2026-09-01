@@ -3,13 +3,13 @@ import { COOKIE_NAME } from "../shared/const";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
+import { and, desc, eq, gt } from "drizzle-orm";
 import { getDb } from "./db";
+import { draws, tickets } from "../drizzle/schema";
+import { createTicket, getTicketsByUser } from "./db-crud";
+import { parseLotteryNumbers } from "./lottery-format";
 import { paymentRouter } from "./routers/payment";
 import { statisticsRouter } from "./routers/statistics";
-import { sendVerificationCode, verifyCode, resendVerificationCode } from "./sms-auth";
-import { handleGmailCallback, validateEmail } from "./email-auth";
-import { handleNaverCallback } from "./naver-auth";
-import { signupWithPhone, signupWithEmail } from "./simple-signup";
 
 export const appRouter = router({
   system: systemRouter,
@@ -22,128 +22,6 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
-    
-    // SMS 인증 - 코드 발송
-    sendPhoneVerification: publicProcedure
-      .input(
-        z.object({
-          countryCode: z.string().default("82"), // 한국 기본값
-          phoneNumber: z.string(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        return await sendVerificationCode(input.countryCode, input.phoneNumber);
-      }),
-    
-    // SMS 인증 - 코드 검증
-    verifyPhoneCode: publicProcedure
-      .input(
-        z.object({
-          countryCode: z.string().default("82"),
-          phoneNumber: z.string(),
-          code: z.string(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        return await verifyCode(input.countryCode, input.phoneNumber, input.code);
-      }),
-    
-    // SMS 인증 - 코드 재발송
-    resendPhoneVerification: publicProcedure
-      .input(
-        z.object({
-          countryCode: z.string().default("82"),
-          phoneNumber: z.string(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        return await resendVerificationCode(input.countryCode, input.phoneNumber);
-      }),
-    
-    // Gmail 로그인
-    loginWithGmail: publicProcedure
-      .input(
-        z.object({
-          email: z.string().email(),
-          googleId: z.string(),
-          name: z.string().optional(),
-          picture: z.string().optional(),
-        })
-      )
-      .mutation(async ({ input, ctx }) => {
-        const result = await handleGmailCallback(
-          input.email,
-          input.googleId,
-          input.name,
-          input.picture
-        );
-        
-        if (result.success && result.sessionToken) {
-          // 세션 쿠키 설정
-          const cookieOptions = getSessionCookieOptions(ctx.req);
-          ctx.res.cookie(COOKIE_NAME, result.sessionToken, cookieOptions);
-        }
-        
-        return result;
-      }),
-    
-    // 이메일 검증
-    validateEmail: publicProcedure
-      .input(z.object({ email: z.string().email() }))
-      .query(async ({ input }) => {
-        return await validateEmail(input.email);
-      }),
-    
-    // Naver 로그인
-    loginWithNaver: publicProcedure
-      .input(
-        z.object({
-          email: z.string().email(),
-          naverId: z.string(),
-          name: z.string().optional(),
-          picture: z.string().optional(),
-        })
-      )
-      .mutation(async ({ input, ctx }) => {
-        const result = await handleNaverCallback(
-          input.email,
-          input.naverId,
-          input.name,
-          input.picture
-        );
-        
-        if (result.success && result.sessionToken) {
-          const cookieOptions = getSessionCookieOptions(ctx.req);
-          ctx.res.cookie(COOKIE_NAME, result.sessionToken, cookieOptions);
-        }
-        
-        return result;
-      }),
-    
-    // 간편 회원가입 - 휴대폰
-    signupWithPhone: publicProcedure
-      .input(
-        z.object({
-          name: z.string(),
-          countryCode: z.string().default("82"),
-          phoneNumber: z.string(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        return await signupWithPhone(input.name, input.countryCode, input.phoneNumber);
-      }),
-    
-    // 간편 회원가입 - 이메일
-    signupWithEmail: publicProcedure
-      .input(
-        z.object({
-          name: z.string(),
-          email: z.string().email(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        return await signupWithEmail(input.name, input.email);
-      }),
   }),
 
   // Payment 라우터 (월드코인 결제)
@@ -158,7 +36,12 @@ export const appRouter = router({
     submit: protectedProcedure
       .input(
         z.object({
-          numbers: z.array(z.number().min(1).max(45)).length(6),
+          numbers: z
+            .array(z.number().int().min(1).max(45))
+            .length(6)
+            .refine((numbers) => new Set(numbers).size === 6, {
+              message: '번호는 중복될 수 없습니다.',
+            }),
           walletAddress: z.string().optional(),
         })
       )
@@ -169,14 +52,44 @@ export const appRouter = router({
             throw new Error('Database not available');
           }
 
-          console.log(`✅ 응모 접수: 사용자 ${ctx.user.id}, 번호 ${input.numbers}`);
+          const now = new Date();
+          const activeDraw = await db
+            .select()
+            .from(draws)
+            .where(
+              and(eq(draws.status, 'active'), gt(draws.endTime, now)),
+            )
+            .orderBy(desc(draws.drawNumber))
+            .limit(1);
+          const draw = activeDraw[0];
+          if (!draw) {
+            throw new Error('현재 응모 가능한 회차가 없습니다.');
+          }
 
-          // 응모 정보 저장 (나중에 DB 저장 추가)
+          const normalizedNumbers = [...input.numbers].sort((a, b) => a - b);
+          const created = await createTicket({
+            userId: ctx.user.id,
+            drawId: draw.id,
+            numbers: normalizedNumbers.join(','),
+            purchaseAmount: '0',
+            purchaseCurrency: 'worldcoin',
+            purchaseMethod: 'wallet',
+            status: 'pending',
+            walletAddress: input.walletAddress ?? ctx.user.walletAddress ?? undefined,
+          });
+          if (!created) {
+            throw new Error('응모권 저장에 실패했습니다.');
+          }
+
+          console.log(`✅ 응모 접수: 사용자 ${ctx.user.id}, 회차 ${draw.drawNumber}, 응모권 ${created.id}`);
           return {
             success: true,
             message: '응모가 완료되었습니다.',
-            numbers: input.numbers.sort((a, b) => a - b),
-            timestamp: new Date(),
+            ticketId: created.id,
+            drawId: draw.id,
+            drawNumber: draw.drawNumber,
+            numbers: normalizedNumbers,
+            timestamp: created.createdAt,
           };
         } catch (error) {
           console.error('Lottery submit error:', error);
@@ -200,17 +113,11 @@ export const appRouter = router({
           }
 
           console.log(`📋 응모 목록 조회: 사용자 ${ctx.user.id}`);
-
-          // 임시 응모 목록 반환 (나중에 DB 조회로 변경)
-          return [
-            {
-              id: 1,
-              numbers: [1, 5, 10, 15, 20, 25],
-              status: 'pending',
-              walletAddress: null,
-              createdAt: new Date(),
-            },
-          ];
+          const userTickets = await getTicketsByUser(ctx.user.id);
+          return userTickets.slice(input.offset, input.offset + input.limit).map((ticket) => ({
+            ...ticket,
+            numbers: parseLotteryNumbers(ticket.numbers),
+          }));
         } catch (error) {
           console.error('Lottery list error:', error);
           throw new Error('응모 목록 조회 중 오류가 발생했습니다.');
@@ -227,16 +134,19 @@ export const appRouter = router({
             throw new Error('Database not available');
           }
 
-          console.log(`🔍 응모 상세 조회: ID ${input.id}`);
-
-          // 임시 응모 정보 반환 (나중에 DB 조회로 변경)
+          console.log(`🔍 응모 상세 조회: ID ${input.id}, 사용자 ${ctx.user.id}`);
+          const result = await db
+            .select()
+            .from(tickets)
+            .where(and(eq(tickets.id, input.id), eq(tickets.userId, ctx.user.id)))
+            .limit(1);
+          const ticket = result[0];
+          if (!ticket) {
+            throw new Error('응모권을 찾을 수 없습니다.');
+          }
           return {
-            id: input.id,
-            numbers: [1, 5, 10, 15, 20, 25],
-            status: 'pending',
-            walletAddress: null,
-            createdAt: new Date(),
-            updatedAt: new Date(),
+            ...ticket,
+            numbers: parseLotteryNumbers(ticket.numbers),
           };
         } catch (error) {
           console.error('Lottery get error:', error);

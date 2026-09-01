@@ -35,6 +35,8 @@ export interface DepositTransaction {
   confirmations: number;
   status: 'pending' | 'confirmed' | 'failed';
   timestamp: Date;
+  /** Optional draw row ID; production watchers omit this and use the active draw. */
+  drawId?: number;
 }
 
 /**
@@ -184,6 +186,10 @@ async function saveTransaction(tx: DepositTransaction) {
     }
     await db.insert(transactions).values({
       userId: 1,
+      hash: tx.hash,
+      from: tx.from,
+      to: tx.to,
+      value: tx.value.toString(),
       amount: tx.value.toString(),
       currency: 'worldcoin',
       txHash: tx.hash,

@@ -46,8 +46,8 @@ export const users = mysqlTable("users", {
   
   // 통계
   totalTicketsPurchased: int("totalTicketsPurchased").default(0),
-  totalWinnings: decimal("totalWinnings", { precision: 20, scale: 8 }).default("0"),
-  totalLosses: decimal("totalLosses", { precision: 20, scale: 8 }).default("0"),
+  totalWinnings: decimal("totalWinnings", { precision: 38, scale: 8 }).default("0"),
+  totalLosses: decimal("totalLosses", { precision: 38, scale: 8 }).default("0"),
   
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -77,12 +77,12 @@ export const draws = mysqlTable("draws", {
   bonusNumber: int("bonusNumber"),
   
   // 상금 정보
-  totalPrizePool: decimal("totalPrizePool", { precision: 20, scale: 8 }),
+  totalPrizePool: decimal("totalPrizePool", { precision: 38, scale: 8 }),
   prizeDistribution: text("prizeDistribution"), // JSON: {1등: 50%, 2등: 30%, ...}
   
   // 응모 통계
   totalTickets: int("totalTickets").default(0),
-  totalRevenue: decimal("totalRevenue", { precision: 20, scale: 8 }).default("0"),
+  totalRevenue: decimal("totalRevenue", { precision: 38, scale: 8 }).default("0"),
   
   // 블록체인 기록
   blockchainTxHash: varchar("blockchainTxHash", { length: 66 }),
@@ -109,7 +109,7 @@ export const tickets = mysqlTable("tickets", {
   numbers: varchar("numbers", { length: 100 }).notNull(), // "1,2,3,4,5,6"
   
   // 구매 정보
-  purchaseAmount: decimal("purchaseAmount", { precision: 20, scale: 8 }).notNull(),
+  purchaseAmount: decimal("purchaseAmount", { precision: 38, scale: 8 }).notNull(),
   purchaseCurrency: mysqlEnum("purchaseCurrency", ["worldcoin", "ethereum", "polygon", "usdt", "usdc"]).default("worldcoin"),
   purchaseMethod: mysqlEnum("purchaseMethod", ["wallet", "card", "bank_transfer"]).default("wallet"),
   
@@ -122,11 +122,11 @@ export const tickets = mysqlTable("tickets", {
   
   // 당첨 정보
   matchedNumbers: int("matchedNumbers").default(0),
-  prizeAmount: decimal("prizeAmount", { precision: 20, scale: 8 }).default("0"),
+  prizeAmount: decimal("prizeAmount", { precision: 38, scale: 8 }).default("0"),
   prizeRank: int("prizeRank"), // 1등, 2등, ...
   
   // 환불 정보
-  refundAmount: decimal("refundAmount", { precision: 20, scale: 8 }).default("0"),
+  refundAmount: decimal("refundAmount", { precision: 38, scale: 8 }).default("0"),
   refundedAt: timestamp("refundedAt"),
   
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -144,9 +144,15 @@ export type InsertTicket = typeof tickets.$inferInsert;
 export const transactions = mysqlTable("transactions", {
   id: int("id").autoincrement().primaryKey(),
   userId: int("userId").notNull(),
+
+  // 레거시 입금 감지 필드: 기존 DB에서 NOT NULL로 유지됨
+  hash: varchar("hash", { length: 66 }).notNull().unique(),
+  from: varchar("from", { length: 42 }).notNull(),
+  to: varchar("to", { length: 42 }).notNull(),
+  value: varchar("value", { length: 78 }).notNull(),
   
   // 거래 정보
-  amount: decimal("amount", { precision: 20, scale: 8 }).notNull(),
+  amount: decimal("amount", { precision: 38, scale: 8 }).notNull(),
   currency: mysqlEnum("currency", ["worldcoin", "ethereum", "polygon", "usdt", "usdc"]).notNull(),
   txHash: varchar("txHash", { length: 66 }).unique(),
   
@@ -161,7 +167,7 @@ export const transactions = mysqlTable("transactions", {
   // 블록체인 정보
   blockNumber: int("blockNumber"),
   confirmations: int("confirmations").default(0),
-  gasUsed: decimal("gasUsed", { precision: 20, scale: 8 }),
+  gasUsed: decimal("gasUsed", { precision: 38, scale: 8 }),
   
   // 에러 정보
   errorMessage: text("errorMessage"),
@@ -187,7 +193,7 @@ export const lotteryWinners = mysqlTable("lottery_winners", {
   // 당첨 정보
   matchedNumbers: int("matchedNumbers").notNull(),
   prizeRank: int("prizeRank").notNull(), // 1등, 2등, ...
-  prizeAmount: decimal("prizeAmount", { precision: 20, scale: 8 }).notNull(),
+  prizeAmount: decimal("prizeAmount", { precision: 38, scale: 8 }).notNull(),
   
   // 상금 청구
   claimStatus: mysqlEnum("claimStatus", ["pending", "claimed", "expired"]).default("pending"),
@@ -195,8 +201,8 @@ export const lotteryWinners = mysqlTable("lottery_winners", {
   claimTxHash: varchar("claimTxHash", { length: 66 }),
   
   // 세금 정보 (한국 기준 22%)
-  taxAmount: decimal("taxAmount", { precision: 20, scale: 8 }).default("0"),
-  netAmount: decimal("netAmount", { precision: 20, scale: 8 }).notNull(),
+  taxAmount: decimal("taxAmount", { precision: 38, scale: 8 }).default("0"),
+  netAmount: decimal("netAmount", { precision: 38, scale: 8 }).notNull(),
   
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -274,10 +280,10 @@ export const paymentStatistics = mysqlTable("payment_statistics", {
   refundedTransactions: int("refundedTransactions").default(0),
   
   // 금액
-  totalAmount: decimal("totalAmount", { precision: 20, scale: 8 }).default("0"),
-  successAmount: decimal("successAmount", { precision: 20, scale: 8 }).default("0"),
-  failedAmount: decimal("failedAmount", { precision: 20, scale: 8 }).default("0"),
-  refundAmount: decimal("refundAmount", { precision: 20, scale: 8 }).default("0"),
+  totalAmount: decimal("totalAmount", { precision: 38, scale: 8 }).default("0"),
+  successAmount: decimal("successAmount", { precision: 38, scale: 8 }).default("0"),
+  failedAmount: decimal("failedAmount", { precision: 38, scale: 8 }).default("0"),
+  refundAmount: decimal("refundAmount", { precision: 38, scale: 8 }).default("0"),
   
   // 비율
   successRate: decimal("successRate", { precision: 5, scale: 2 }).default("0"),
@@ -321,7 +327,8 @@ export const lotterySnapshots = mysqlTable("lottery_snapshots", {
   totalTickets: int("totalTickets").notNull(),
   totalAmount: varchar("totalAmount", { length: 78 }).notNull(),
   ticketCount: int("ticketCount").notNull(),
-  dataHash: varchar("dataHash", { length: 64 }).notNull(),
+  // viem keccak256 hash: 0x prefix + 64 hexadecimal characters
+  dataHash: varchar("dataHash", { length: 66 }).notNull(),
   blockNumber: int("blockNumber"),
   transactionHash: varchar("transactionHash", { length: 66 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),

@@ -78,19 +78,19 @@ export default function MyPage() {
           <TabsList className="grid w-full grid-cols-3 bg-slate-800 border border-slate-700 rounded-lg p-1">
             <TabsTrigger
               value="profile"
-              className="data-[state=active]:bg-slate-700 data-[state=active]:text-white text-slate-300"
+              className="data-[state=active]:bg-slate-700 data-[state=active]:text-white text-slate-300 hover:brightness-110 transition-all duration-300 ease-out"
             >
               프로필
             </TabsTrigger>
             <TabsTrigger
               value="tickets"
-              className="data-[state=active]:bg-slate-700 data-[state=active]:text-white text-slate-300"
+              className="data-[state=active]:bg-slate-700 data-[state=active]:text-white text-slate-300 hover:brightness-110 transition-all duration-300 ease-out"
             >
               응모 기록
             </TabsTrigger>
             <TabsTrigger
               value="winnings"
-              className="data-[state=active]:bg-slate-700 data-[state=active]:text-white text-slate-300"
+              className="data-[state=active]:bg-slate-700 data-[state=active]:text-white text-slate-300 hover:brightness-110 transition-all duration-300 ease-out"
             >
               당첨 기록
             </TabsTrigger>
@@ -131,7 +131,7 @@ export default function MyPage() {
                   />
                 </div>
 
-                <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 mt-4">
+                <Button className="w-full bg-blue-600 hover:bg-blue-700 hover:brightness-110 text-white font-bold py-2 mt-4">
                   저장
                 </Button>
               </div>

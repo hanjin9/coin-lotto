@@ -116,6 +116,10 @@ export async function processWorldcoinPayment(
 
     await db.insert(transactions).values({
       userId: user.id,
+      hash: transactionHash,
+      from: config.userAddress,
+      to: config.recipientAddress,
+      value: config.amount,
       amount: config.amount,
       currency: 'worldcoin',
       txHash: transactionHash,

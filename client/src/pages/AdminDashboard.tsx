@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { trpc } from '@/lib/trpc';
-import { AlertCircle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, XCircle, Loader2, Download, FileSpreadsheet } from 'lucide-react';
+import { downloadCsv, downloadExcel, type ExportRow } from '@/lib/dataExport';
 
 interface DrawFormData {
   numbers: number[];
@@ -51,6 +52,31 @@ export default function AdminDashboard() {
   const [winners, setWinners] = useState<Winner[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  const buildWinnerExportRows = (): ExportRow[] =>
+    winners.map((winner) => ({
+      당첨자ID: winner.id,
+      응모권ID: winner.ticketId,
+      사용자ID: winner.userId,
+      등수: `${winner.rank}등`,
+      일치번호: winner.matchedNumbers,
+      상금: winner.prizeAmount,
+      청구상태: winner.claimedAt ? '청구됨' : '대기 중',
+      청구일시: winner.claimedAt,
+    }));
+
+  const exportWinners = (format: 'csv' | 'xlsx') => {
+    const date = new Date().toISOString().slice(0, 10);
+    const drawLabel = selectedDraw ? `draw-${selectedDraw}-` : '';
+    const rows = buildWinnerExportRows();
+
+    if (format === 'csv') {
+      downloadCsv(`coin-lotto-winners-${drawLabel}${date}.csv`, rows);
+      return;
+    }
+
+    downloadExcel(`coin-lotto-winners-${drawLabel}${date}.xlsx`, rows, '당첨자 목록');
+  };
 
   // 권한 확인
   if (user?.role !== 'admin') {
@@ -254,19 +280,19 @@ export default function AdminDashboard() {
               setSelectedDraw(null);
               setShowDrawDialog(true);
             }}
-            className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-6 rounded-lg"
+            className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 hover:brightness-110 transition-all duration-300 ease-out text-white font-bold py-6 rounded-lg"
           >
             🎰 추첨 실행
           </Button>
 
           <Button
             onClick={() => setShowWinnersDialog(true)}
-            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-6 rounded-lg"
+            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 hover:brightness-110 transition-all duration-300 ease-out text-white font-bold py-6 rounded-lg"
           >
             📊 당첨자 확인 ({winners.length})
           </Button>
 
-          <Button className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-bold py-6 rounded-lg">
+          <Button className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 hover:brightness-110 transition-all duration-300 ease-out text-white font-bold py-6 rounded-lg">
             🔗 블록체인 기록
           </Button>
         </div>
@@ -305,7 +331,7 @@ export default function AdminDashboard() {
                           setSelectedDraw(i);
                           setShowWinnersDialog(true);
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1"
+                        className="bg-blue-600 hover:bg-blue-700 hover:brightness-110 transition-all duration-300 ease-out text-white text-xs px-3 py-1"
                       >
                         상세보기
                       </Button>
@@ -433,7 +459,7 @@ export default function AdminDashboard() {
               <Button
                 onClick={handleExecuteDraw}
                 disabled={isLoading}
-                className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-3 rounded-lg disabled:opacity-50"
+                className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 hover:brightness-110 transition-all duration-300 ease-out text-white font-bold py-3 rounded-lg disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -452,9 +478,33 @@ export default function AdminDashboard() {
         <Dialog open={showWinnersDialog} onOpenChange={setShowWinnersDialog}>
           <DialogContent className="bg-slate-800 border-slate-700 max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-white">
-                📊 당첨자 목록 {selectedDraw && `(#${selectedDraw})`}
-              </DialogTitle>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <DialogTitle className="text-white">
+                  📊 당첨자 목록 {selectedDraw && `(#${selectedDraw})`}
+                </DialogTitle>
+                {winners.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => exportWinners('csv')}
+                      className="border-slate-600 text-slate-200 hover:bg-slate-700 hover:brightness-110 transition-all duration-300 ease-out"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      CSV
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => exportWinners('xlsx')}
+                      className="border-green-600 text-green-300 hover:bg-green-700/30 hover:brightness-110 transition-all duration-300 ease-out"
+                    >
+                      <FileSpreadsheet className="w-4 h-4 mr-2" />
+                      Excel
+                    </Button>
+                  </div>
+                )}
+              </div>
             </DialogHeader>
 
             {winners.length === 0 ? (
@@ -536,7 +586,7 @@ export default function AdminDashboard() {
                               <Button
                                 onClick={() => handleClaimPrize(winner.id)}
                                 disabled={isLoading}
-                                className="bg-green-600 hover:bg-green-700 text-white text-xs px-2 py-1"
+                                className="bg-green-600 hover:bg-green-700 hover:brightness-110 transition-all duration-300 ease-out text-white text-xs px-2 py-1"
                               >
                                 청구
                               </Button>

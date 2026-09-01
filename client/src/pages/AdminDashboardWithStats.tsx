@@ -61,14 +61,14 @@ const AdminDashboardWithStats: React.FC = () => {
           <TabsList className="grid w-full grid-cols-2 bg-slate-800 border border-slate-700 mb-6">
             <TabsTrigger
               value="draw"
-              className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"
+              className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black hover:brightness-110 transition-all duration-300 ease-out"
             >
               <BarChart3 className="w-4 h-4 mr-2" />
               추첨 관리
             </TabsTrigger>
             <TabsTrigger
               value="stats"
-              className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"
+              className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black hover:brightness-110 transition-all duration-300 ease-out"
             >
               <TrendingUp className="w-4 h-4 mr-2" />
               통계 분석
@@ -174,7 +174,7 @@ const AdminDashboardWithStats: React.FC = () => {
                 {/* 추첨 실행 버튼 */}
                 <Button
                   onClick={handleExecuteDraw}
-                  className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-bold h-12 text-lg"
+                  className="w-full bg-yellow-500 hover:bg-yellow-600 hover:brightness-110 text-black font-bold h-12 text-lg"
                 >
                   🎰 추첨 실행
                 </Button>

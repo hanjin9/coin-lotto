@@ -44,7 +44,7 @@ export default function AdminDashboardWithTabs() {
         <div className="flex gap-4 mb-8 border-b border-slate-700">
           <button
             onClick={() => setActiveTab('draw')}
-            className={`px-6 py-3 font-bold transition-all ${
+            className={`px-6 py-3 font-bold transition-all duration-300 ease-out hover:brightness-110 ${
               activeTab === 'draw'
                 ? 'text-yellow-400 border-b-2 border-yellow-400'
                 : 'text-slate-400 hover:text-slate-300'
@@ -54,7 +54,7 @@ export default function AdminDashboardWithTabs() {
           </button>
           <button
             onClick={() => setActiveTab('statistics')}
-            className={`px-6 py-3 font-bold transition-all ${
+            className={`px-6 py-3 font-bold transition-all duration-300 ease-out hover:brightness-110 ${
               activeTab === 'statistics'
                 ? 'text-yellow-400 border-b-2 border-yellow-400'
                 : 'text-slate-400 hover:text-slate-300'

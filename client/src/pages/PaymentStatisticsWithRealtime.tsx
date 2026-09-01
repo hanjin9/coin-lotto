@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -19,6 +19,7 @@ import {
 } from 'recharts';
 import { Download, RefreshCw, TrendingUp } from 'lucide-react';
 import { trpc } from '@/lib/trpc';
+import { downloadCsv, downloadExcel, type ExportRow } from '@/lib/dataExport';
 
 /**
  * 통계 대시보드 (실시간 데이터 연동)
@@ -56,6 +57,61 @@ const PaymentStatisticsWithRealtime: React.FC = () => {
   // 색상 정의
   const COLORS = ['#FFD700', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4'];
 
+  const buildStatisticsExportRows = (): ExportRow[] => {
+    const rows: ExportRow[] = [];
+
+    if (paymentStats.data) {
+      rows.push({
+        구분: '결제 요약',
+        기간: paymentStats.data.period,
+        총거래건수: paymentStats.data.totalTransactions,
+        성공건수: paymentStats.data.successfulTransactions,
+        실패건수: paymentStats.data.failedTransactions,
+        환불건수: paymentStats.data.refundedTransactions,
+        성공률: `${paymentStats.data.successRate}%`,
+        실패율: `${paymentStats.data.failureRate}%`,
+        환불률: `${paymentStats.data.refundRate}%`,
+        총금액: paymentStats.data.totalAmount,
+        성공금액: paymentStats.data.successAmount,
+        환불금액: paymentStats.data.refundAmount,
+      });
+    }
+
+    if (realTimeStats.data) {
+      rows.push({
+        구분: '실시간 현황',
+        기준시각: realTimeStats.data.timestamp,
+        진행중거래: realTimeStats.data.activeTransactions,
+        오늘성공: realTimeStats.data.successfulToday,
+        오늘실패: realTimeStats.data.failedToday,
+        오늘매출: realTimeStats.data.totalAmountToday,
+        피크시간: realTimeStats.data.peakHour,
+      });
+    }
+
+    paymentMethods.data?.methods.forEach((method) => {
+      rows.push({
+        구분: '결제 방법',
+        결제방법: method.name,
+        건수: method.count,
+        금액: method.amount,
+        비중: `${method.percentage}%`,
+      });
+    });
+
+    retryAnalysis.data?.retryStats.forEach((stat) => {
+      rows.push({
+        구분: '재시도 분석',
+        재시도횟수: stat.retryCount,
+        성공건수: stat.successCount,
+        비중: `${stat.percentage}%`,
+        설명: stat.description,
+      });
+    });
+
+    return rows;
+  };
+
   // 데이터 로딩 상태
   if (
     paymentStats.isLoading ||
@@ -81,10 +137,10 @@ const PaymentStatisticsWithRealtime: React.FC = () => {
           <Button
             onClick={() => setAutoRefresh(!autoRefresh)}
             variant={autoRefresh ? 'default' : 'outline'}
-            className={`${
+            className={`transition-all duration-300 ease-out ${
               autoRefresh
-                ? 'bg-yellow-500 hover:bg-yellow-600 text-black'
-                : 'border-gray-600 text-gray-400'
+                ? 'bg-yellow-500 hover:bg-yellow-600 hover:brightness-110 transition-all duration-300 ease-out text-black'
+                : 'border-gray-600 text-gray-400 hover:brightness-110 transition-all duration-300 ease-out'
             }`}
           >
             <RefreshCw className="w-4 h-4 mr-2" />
@@ -93,7 +149,7 @@ const PaymentStatisticsWithRealtime: React.FC = () => {
           <Button
             onClick={() => realTimeStats.refetch()}
             variant="outline"
-            className="border-gray-600 text-gray-400 hover:bg-gray-700"
+            className="border-gray-600 text-gray-400 hover:bg-gray-700 hover:brightness-110 transition-all duration-300 ease-out"
           >
             <RefreshCw className="w-4 h-4" />
           </Button>
@@ -162,25 +218,25 @@ const PaymentStatisticsWithRealtime: React.FC = () => {
         <TabsList className="grid w-full grid-cols-4 bg-slate-800 border border-slate-700">
           <TabsTrigger
             value="overview"
-            className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"
+            className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black hover:brightness-110 transition-all duration-300 ease-out"
           >
             개요
           </TabsTrigger>
           <TabsTrigger
             value="trend"
-            className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"
+            className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black hover:brightness-110 transition-all duration-300 ease-out"
           >
             추이
           </TabsTrigger>
           <TabsTrigger
             value="methods"
-            className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"
+            className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black hover:brightness-110 transition-all duration-300 ease-out"
           >
             결제 방법
           </TabsTrigger>
           <TabsTrigger
             value="retry"
-            className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black"
+            className="data-[state=active]:bg-yellow-500 data-[state=active]:text-black hover:brightness-110 transition-all duration-300 ease-out"
           >
             재시도 분석
           </TabsTrigger>
@@ -395,15 +451,31 @@ const PaymentStatisticsWithRealtime: React.FC = () => {
       {/* 데이터 내보내기 */}
       <div className="flex justify-end gap-2">
         <Button
-          onClick={() => {
-            // CSV 내보내기
-            console.log('CSV 내보내기');
-          }}
+          onClick={() =>
+            downloadCsv(
+              `coin-lotto-payment-statistics-${new Date().toISOString().slice(0, 10)}.csv`,
+              buildStatisticsExportRows(),
+            )
+          }
           variant="outline"
-          className="border-gray-600 text-gray-300 hover:bg-gray-700"
+          className="border-gray-600 text-gray-300 hover:bg-gray-700 hover:brightness-110 transition-all duration-300 ease-out"
         >
           <Download className="w-4 h-4 mr-2" />
           CSV 내보내기
+        </Button>
+        <Button
+          onClick={() =>
+            downloadExcel(
+              `coin-lotto-payment-statistics-${new Date().toISOString().slice(0, 10)}.xlsx`,
+              buildStatisticsExportRows(),
+              '결제 통계',
+            )
+          }
+          variant="outline"
+          className="border-green-600 text-green-300 hover:bg-green-700/30 hover:brightness-110 transition-all duration-300 ease-out"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Excel 내보내기
         </Button>
       </div>
     </div>

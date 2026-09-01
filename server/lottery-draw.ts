@@ -6,6 +6,7 @@
 import { getDb } from './db';
 import { draws, lotteryWinners, tickets } from '../drizzle/schema';
 import { and, eq } from 'drizzle-orm';
+import { parseLotteryNumbers } from './lottery-format';
 
 /**
  * 추첨 설정
@@ -125,7 +126,7 @@ export async function executeDraw(config: DrawConfig): Promise<DrawResult | null
     const winnersByRank = new Map<number, Array<{ ticketId: number; userId: number; prizeAmount: string }>>();
 
     for (const ticket of allTickets) {
-      const ticketNumbers = JSON.parse(ticket.numbers) as number[];
+      const ticketNumbers = parseLotteryNumbers(ticket.numbers);
       const matchCount = matchTicketNumbers(ticketNumbers, config.winningNumbers);
       const rank = getRankByMatchCount(matchCount);
 
@@ -295,7 +296,7 @@ export async function getDrawResult(drawId: number) {
 
     return {
       drawId: result.id,
-      winningNumbers: result.winningNumbers ? JSON.parse(result.winningNumbers) : [],
+      winningNumbers: parseLotteryNumbers(result.winningNumbers),
       drawTime: result.drawDate,
       totalPrize: result.totalPrizePool,
       winnerCount: winners.length,
