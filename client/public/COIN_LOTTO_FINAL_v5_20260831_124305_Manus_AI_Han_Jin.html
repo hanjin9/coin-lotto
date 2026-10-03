@@ -975,7 +975,8 @@ body {
 .stamp-select-box{width:100%;max-width:400px;background:linear-gradient(160deg,#0c0800,#1a1000,#0c0800);border:1.5px solid rgba(255,200,0,.5);border-radius:22px;padding:22px 18px 18px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,210,60,.2),0 8px 40px rgba(234,179,8,.25);max-height:92vh;overflow-y:auto}
 .stamp-select-box::-webkit-scrollbar{display:none}
 /* 우표 그리드 */
-.stamp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+.stamp-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}
+.stamp-grid .stamp-item{min-width:0}
 .stamp-item{aspect-ratio:3/4;border-radius:10px;border:2px solid rgba(255,200,0,.25);background:rgba(255,200,0,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:border-color .2s,box-shadow .2s;user-select:none;-webkit-user-select:none;opacity:1}
 .stamp-item .st-icon{font-size:48px;line-height:1;opacity:1}
 .stamp-item .st-num{font-size:20px;font-weight:800;color:rgba(255,200,0,.85);margin-top:4px;opacity:1}
@@ -1077,7 +1078,7 @@ body {
 
     <!-- ★ 실시간 시세 티커 + 3코인 로고 (열 정렬) -->
     <div id="priceTicker" class="coin-grid">
-      <div class="coin-col">
+      <div class="coin-col" onclick="goBuy('WLD')" style="cursor:pointer" title="WLD 로 응모하기">
         <div class="pt-item"><div class="pt-mask"></div>
           <div class="pt-coin" style="color:#fff">WLD</div>
           <div class="pt-usd">$<span class="odo" id="odo-wld-usd">0.00</span></div>
@@ -1086,7 +1087,7 @@ body {
         <div class="coin-logo" style="background:#000"><img src="data:image/png;base64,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" width="68" height="68" style="object-fit:cover;border-radius:50%" alt="" onerror="this.style.display='none';this.parentNode.textContent='WLD';this.parentNode.style.color='#fff';this.parentNode.style.fontWeight='900';this.parentNode.style.fontSize='15px'"></div>
         <div class="coin-lbl" style="color:#fff">WLD</div>
       </div>
-      <div class="coin-col">
+      <div class="coin-col" onclick="goBuy('XRP')" style="cursor:pointer" title="XRP 로 응모하기">
         <div class="pt-item"><div class="pt-mask"></div>
           <div class="pt-coin" style="color:#7dd3fc">XRP</div>
           <div class="pt-usd">$<span class="odo" id="odo-xrp-usd">0.00</span></div>
@@ -1095,7 +1096,7 @@ body {
         <div class="coin-logo" style="background:#00aae4"><img src="data:image/png;base64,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" width="68" height="68" style="object-fit:cover;border-radius:50%" alt="" onerror="this.style.display='none';this.parentNode.textContent='XRP';this.parentNode.style.color='#fff';this.parentNode.style.fontWeight='900';this.parentNode.style.fontSize='15px'"></div>
         <div class="coin-lbl" style="color:#7dd3fc">XRP</div>
       </div>
-      <div class="coin-col">
+      <div class="coin-col" onclick="goBuy('USDT')" style="cursor:pointer" title="USDT 로 응모하기">
         <div class="pt-item"><div class="pt-mask"></div>
           <div class="pt-coin" style="color:#6ee7b7">USDT</div>
           <div class="pt-usd">$<span class="odo" id="odo-usdt-usd">0.00</span></div>
@@ -1199,9 +1200,9 @@ body {
       <div class="multi-section">
         <div class="multi-lbl">🎟️ 많이 보낼수록 많은 응모권!</div>
         <div class="multi-grid" id="multiGrid">
-          <div class="multi-item"><div class="mi-wld">1 코인</div><div class="mi-n">1장 발급</div></div>
-          <div class="multi-item"><div class="mi-wld">3 코인</div><div class="mi-n">3장 발급</div></div>
-          <div class="multi-item"><div class="mi-wld">10 코인</div><div class="mi-n">10장 발급</div></div>
+          <div class="multi-item" onclick="goBuy(selectedCoin,1)" style="cursor:pointer"><div class="mi-wld">1 코인</div><div class="mi-n">1장 발급</div></div>
+          <div class="multi-item" onclick="goBuy(selectedCoin,3)" style="cursor:pointer"><div class="mi-wld">3 코인</div><div class="mi-n">3장 발급</div></div>
+          <div class="multi-item" onclick="goBuy(selectedCoin,10)" style="cursor:pointer"><div class="mi-wld">10 코인</div><div class="mi-n">10장 발급</div></div>
         </div>
       </div>
     </div>
@@ -1371,27 +1372,27 @@ body {
 
       <!-- 지갑 요약 통계 -->
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px" id="walletStats">
-        <div class="mw-stat">
+        <div class="mw-stat" onclick="openWalletTickets()" style="cursor:pointer">
           <div class="mw-stat-val" id="mw-total">0</div>
           <div class="mw-stat-lbl">총 응모권</div>
         </div>
-        <div class="mw-stat">
+        <div class="mw-stat" onclick="openWalletTickets()" style="cursor:pointer">
           <div class="mw-stat-val" style="color:#22c55e" id="mw-done">0</div>
           <div class="mw-stat-lbl">응모 완료</div>
         </div>
-        <div class="mw-stat">
+        <div class="mw-stat" onclick="openWalletTickets()" style="cursor:pointer">
           <div class="mw-stat-val" style="color:#eab308" id="mw-pending">0</div>
-          <div class="mw-stat-lbl">번호 미선택</div>
+          <div class="mw-stat-lbl">입금 대기</div>
         </div>
-        <div class="mw-stat">
+        <div class="mw-stat" onclick="openWalletTransfer()" style="cursor:pointer">
           <div class="mw-stat-val" style="color:#fb923c" id="mw-wld">0</div>
-          <div class="mw-stat-lbl">전송 코인</div>
+          <div class="mw-stat-lbl">확인된 코인</div>
         </div>
-        <div class="mw-stat">
+        <div class="mw-stat" onclick="openWalletWin()" style="cursor:pointer">
           <div class="mw-stat-val" style="color:#60a5fa" id="mw-round">—</div>
           <div class="mw-stat-lbl">응모 회차</div>
         </div>
-        <div class="mw-stat">
+        <div class="mw-stat" onclick="openWalletCert()" style="cursor:pointer">
           <div class="mw-stat-val" style="color:#a78bfa" id="mw-serial">0</div>
           <div class="mw-stat-lbl">발급 시리얼</div>
         </div>
@@ -1424,7 +1425,7 @@ body {
       <!-- 최근 응모권 미니 리스트 -->
       <div id="walletRecentList">
         <div style="font-size:12px;font-weight:700;color:rgba(255,200,0,.6);margin-bottom:8px">최근 응모권</div>
-        <div id="walletRecentItems">
+        <div id="walletRecentItems" onclick="openWalletTickets()" style="cursor:pointer" title="전체 응모 내역 보기">
           <div style="text-align:center;color:rgba(255,255,255,.25);font-size:12px;padding:14px">아직 응모 내역이 없습니다</div>
         </div>
       </div>
@@ -1739,7 +1740,7 @@ body {
         <div class="stat-card">
           <div class="stat-ico">⏳</div>
           <div class="stat-val" style="color:#eab308" id="d-pending">0장</div>
-          <div class="stat-lbl">번호 미선택</div>
+          <div class="stat-lbl">입금 대기</div>
         </div>
         <div class="stat-card">
           <div class="stat-ico">📅</div>
@@ -1798,7 +1799,7 @@ body {
         <div style="font-size:13px;color:rgba(255,255,255,.7);line-height:1.8;margin-bottom:10px">
           <div>• 응모권은 코인 전송 즉시 <strong style="color:#fbbf24">발급(대기)</strong> — 응모 가능</div>
           <div>• 매일 <strong style="color:#4ade80">한국시간 저녁 7시</strong> WLD · XRP · USDT 전체 입금 일괄 자동 대조</div>
-          <div>• 확인 완료 시 <strong style="color:#22c55e">응모완료 문자 자동 발송</strong></div>
+          <div>• 확인 완료 시 <strong style="color:#22c55e">응모 확정 + 시리얼 자동 발급</strong> (관리자 화면이 열려 있을 때 자동 실행)</div>
           <div>• 비용 최소화: 하루 1회 배치 (실시간 폴링 X)</div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
@@ -1817,6 +1818,8 @@ body {
         <button onclick="manualDepositCheck()" style="width:100%;padding:14px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-size:15px;font-weight:800;border:none;border-radius:12px;cursor:pointer">
           ⚡ 지금 입금 일괄 확인 (수동 실행)
         </button>
+        <div style="font-size:12px;font-weight:800;color:rgba(255,200,0,.7);margin:12px 0 6px">🆕 최근 발급 응모 5건</div>
+        <div id="recentIssued"></div>
         <div id="batch-result" style="margin-top:10px;display:none;font-size:13px;padding:10px;border-radius:8px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#4ade80"></div>
       </div>
 
@@ -1904,7 +1907,7 @@ body {
       <div class="serial-stats" id="serialStats">
         <div class="serial-stat"><div class="serial-stat-val" id="st-total">0</div><div class="serial-stat-lbl">총 발급 시리얼</div></div>
         <div class="serial-stat"><div class="serial-stat-val" id="st-confirm" style="color:#22c55e">0</div><div class="serial-stat-lbl">응모 완료</div></div>
-        <div class="serial-stat"><div class="serial-stat-val" id="st-pending" style="color:#eab308">0</div><div class="serial-stat-lbl">번호 미선택</div></div>
+        <div class="serial-stat"><div class="serial-stat-val" id="st-pending" style="color:#eab308">0</div><div class="serial-stat-lbl">입금 대기</div></div>
         <div class="serial-stat"><div class="serial-stat-val" id="st-today" style="color:#60a5fa">0</div><div class="serial-stat-lbl">오늘 발급</div></div>
       </div>
       <!-- ★ 코인별 필터 -->
@@ -2225,7 +2228,7 @@ body {
         </button>
         <div style="margin-top:10px;text-align:center">
           <button onclick="resetAllPasswords()" style="font-size:12px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#f87171;padding:6px 14px;border-radius:8px;cursor:pointer">
-            🔄 전체 기본값으로 초기화 (1111/2222/3333)
+            🔄 Admin 2·3 비밀번호 초기화 (/2222/3333)
           </button>
         </div>
       </div>
@@ -2825,6 +2828,15 @@ function copyAddr() {
   showToast('✅ 지갑 주소가 클립보드에 복사됐습니다!');
 }
 
+
+/* ★ 홈 → 구입 바로가기 (코인·장수 미리 선택) */
+function goBuy(coin, count) {
+  switchTop('qr');
+  if (coin) selectBuyCoin(coin);
+  try { buildBuyCountGrid(); } catch(e) {}
+  if (count && buyTicketCount !== count) { try { setBuyCount(count); } catch(e) {} }
+  window.scrollTo(0, 0);
+}
 
 /* ══ ★ 구입 페이지 갯수 선택 (1~10) ══ */
 var buyTicketCount = 0;
@@ -3466,35 +3478,7 @@ var lastDrawResult = null; // 최근 추첨 결과 저장
    ██ 추첨 결과 분석 + 당첨자 명단 ██
 ══════════════════════════════════════ */
 
-function renderWinnerTable() {
-  var r = lastDrawResult;
-  var tbody = document.getElementById('winnerTableBody');
-  if (!r || !tbody) return;
-  var all = [].concat(r.winners[1], r.winners[2], r.winners[3]);
-  if (all.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="no-winner">당첨자가 없습니다</td></tr>';
-    return;
-  }
-  var rankBadge = {1:'<span class="rank-badge-sm r1">1등</span>',2:'<span class="rank-badge-sm r2">2등</span>',3:'<span class="rank-badge-sm r3">3등</span>'};
-  tbody.innerHTML = all.map(function(w){
-    var prize = r.perPrize[w.rank];
-    var ballsHtml = w.nums.map(function(n){
-      var m = r.winNums.indexOf(n) >= 0;
-      return '<div class="w-ball'+(m?' match':'')+'">'+n+'</div>';
-    }).join('');
-    var smsBtn = w.phone
-      ? '<button onclick="sendOneSms(\''+w.serial+'\',\''+w.phone+'\','+w.rank+','+prize.toFixed(3)+')" style="background:rgba(34,197,94,.2);border:1px solid rgba(34,197,94,.5);color:#4ade80;font-size:10px;padding:4px 8px;border-radius:6px;cursor:pointer;white-space:nowrap">📩 발송</button>'
-      : '<span style="font-size:9px;color:rgba(255,255,255,.25)">번호없음</span>';
-    return '<tr>'
-      + '<td>'+(rankBadge[w.rank]||'')+'</td>'
-      + '<td><div class="winner-nums-mini">'+ballsHtml+'</div></td>'
-      + '<td style="color:#ffd700;font-weight:700;white-space:nowrap">'+prize.toFixed(3)+' WLD</td>'
-      + '<td><span class="winner-serial" onclick="copySerial(\''+w.serial+'\')">'+w.serial+'</span></td>'
-      + '<td><span class="winner-addr" onclick="copyToClipboard(\''+w.wallet+'\');showToast(\'📋 지갑주소 복사됨\')">'+w.wallet+'</span></td>'
-      + '<td>'+smsBtn+'</td>'
-      + '</tr>';
-  }).join('');
-}
+function renderWinnerTable() { try { loadDrawAnalysis(); } catch(e) {} }
 
 /* ── 문자(SMS) 발송 ── */
 function sendOneSms(serial, phone, rank, prize) {
@@ -3820,7 +3804,7 @@ function renderWalletStats() {
   var total   = list.length;
   var done    = list.filter(function(e){ return e.status==='confirmed'; }).length;
   var pending = total - done;
-  var wld     = total; // 1WLD=1장
+  var wld     = done;  // ★ 입금 확인된 코인 수 (1코인 = 1장)
   var round   = total > 0 ? list[list.length-1].round : '—';
   var set = function(id,v){ var e=document.getElementById(id); if(e) e.textContent=v; };
   set('mw-total',   total);
@@ -3986,8 +3970,26 @@ function openWalletCert() {
 
 /* ── 당첨 확인 ── */
 function openWalletWin() {
-  showToast('🏆 추첨 결과는 매주 토요일 오후 8시 45분에 공개됩니다');
-  // 실제 연동 시: 당첨 여부 API 조회 후 showWinScreen() 호출
+  var rn = getLastDrawnRound();
+  var mine = loadSerials().filter(function(e){ return parseInt(e.round) === rn && e.status !== 'cancelled' && !e.isPrize; });
+  if (!mine.length) { showToast('ℹ️ 제'+rn+'회 응모 내역이 없습니다 · 이번 주 제'+getCurrentRound()+'회 추첨은 토요일 20:45'); return; }
+  showToast('🔍 제'+rn+'회 공식 당첨번호 조회 중...');
+  fetchLottoRound(rn).then(function(d){
+    var win = lottoNums(d), bonus = d.bnusNo, best = null;
+    mine.forEach(function(e){
+      if (!e.depositConfirmed) return;           // 입금 확인된 응모만 당첨 대상
+      var rk = rankOf(e.nums, win, bonus);
+      if (rk && (!best || rk < best.rank)) best = { rank: rk, entry: e };
+    });
+    if (best) {
+      showWinScreen(best.rank, best.entry.nums, win,
+        (best.entry.coinType||'WLD') + ' 코인 지급 — 관리자 확인 후 응모한 지갑으로 전송');
+    } else {
+      var pend = mine.filter(function(e){ return !e.depositConfirmed; }).length;
+      showToast('제'+rn+'회 당첨번호 '+win.join(' ')+' + '+bonus+' · 아쉽게도 당첨 없음'
+        + (pend ? ' (입금 대기 '+pend+'장은 대조 제외)' : ''));
+    }
+  }).catch(function(){ showToast('⚠️ 당첨번호 조회 실패 — 잠시 후 다시 시도하세요'); });
 }
 
 /* ── 공통 모달 닫기 ── */
@@ -4256,11 +4258,13 @@ function hidePwMsg() {
 
 function resetAllPasswords() {
   if (selectedAdmId !== 1) { showToast('⚠️ Admin 1(사장)만 전체 초기화 가능합니다'); return; }
-  if (!confirm('⚠️ 모든 관리자 비밀번호를 기본값으로 초기화합니다.\n\nAdmin 1: 111111\nAdmin 2: 222222\nAdmin 3: 333333')) return;
+  if (isFirebaseConfigured()) { showToast('ℹ️ Firebase 관리자 비밀번호는 Firebase 콘솔에서 재설정하세요'); return; }
+  if (!confirm('⚠️ 이 기기의 Admin 2·3 비밀번호를 지웁니다.\n다음 로그인 때 입력하는 6자리가 새 비밀번호가 됩니다.\n(Admin 1 비밀번호는 유지)')) return;
+  var hs = _loadJson(ADM_PW_HASH_KEY); delete hs[2]; delete hs[3]; _saveJson(ADM_PW_HASH_KEY, hs);
   try { localStorage.removeItem(ADM_PW_KEY); } catch(e) {}
   selectPwTarget(pwTargetId); // 화면 갱신
-  showToast('🔄 전체 비밀번호 초기화 완료\n111111 / 222222 / 333333');
-  showPwMsg('✅ 초기화 완료: Admin1=111111, Admin2=222222, Admin3=333333', 'ok');
+  showToast('🔄 Admin 2·3 비밀번호 초기화 완료');
+  showPwMsg('✅ 초기화 완료: Admin 2·3 은 다음 로그인 때 새 비밀번호를 정합니다', 'ok');
 }
 
 // 30개국 GDP 순 언어 목록
@@ -4564,10 +4568,30 @@ function renderMyPage() {
       + '<div class="my-share-row">'
       +   '<button class="my-share-btn" onclick="shareOneTicket(' + JSON.stringify(e.nums) + ',\'' + e.serial + '\')">📤 공유</button>'
       +   '<button class="my-share-btn" onclick="copyOneTicket(' + JSON.stringify(e.nums) + ',\'' + e.serial + '\')">📋 복사</button>'
-      +   '<button class="my-share-btn" onclick="captureTicket()">📸 캡처</button>'
+      +   '<button class="my-share-btn" onclick="captureTicket(this)">📸 캡처</button>'
       + '</div>'
       + '</div>';
   }).join('');
+}
+
+/* ★ 개별 응모권 카드 캡처 → 갤러리 저장 + 다운로드 */
+function captureTicket(btn) {
+  var card = btn && btn.closest ? btn.closest('.my-ticket-card') : null;
+  if (!card) { showToast('캡처할 응모권을 찾을 수 없습니다'); return; }
+  if (typeof html2canvas === 'undefined') { showToast('📸 캡처 모듈 로딩 중... 잠시 후 다시 시도하세요'); return; }
+  showToast('📸 응모권 캡처 중...');
+  var row = card.querySelector('.my-share-row'); if (row) row.style.visibility = 'hidden';
+  html2canvas(card, { backgroundColor:'#0c0800', scale:2, logging:false, useCORS:true }).then(function(canvas){
+    if (row) row.style.visibility = '';
+    var dataUrl = canvas.toDataURL('image/png');
+    saveCaptureToGallery(dataUrl);
+    try {
+      var a = document.createElement('a'); a.href = dataUrl; a.download = 'COIN_LOTTO_응모권_' + Date.now() + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    } catch(e) {}
+    showToast('✅ 응모권 캡처 저장 완료!');
+    try { renderCaptureGallery(); } catch(e) {}
+  }).catch(function(){ if (row) row.style.visibility = ''; showToast('⚠️ 캡처 실패 — 화면 스크린샷을 이용하세요'); });
 }
 
 /* 개별 티켓 공유 */
@@ -5168,7 +5192,7 @@ function selectCoinTab(coin) {
   var grid = document.getElementById('multiGrid');
   if (grid) {
     grid.innerHTML = ['1','3','10'].map(function(n){
-      return '<div class="multi-item"><div class="mi-wld">'+n+' '+coin+'</div><div class="mi-n">'+n+'장</div></div>';
+      return '<div class="multi-item" onclick="goBuy(\''+coin+'\','+n+')" style="cursor:pointer"><div class="mi-wld">'+n+' '+coin+'</div><div class="mi-n">'+n+'장</div></div>';
     }).join('');
   }
   selectBuyCoin(coin);
@@ -5257,7 +5281,7 @@ function refreshDashboard() {
   real.forEach(function(s){ var el=document.getElementById(s[0]); if(el) el.textContent=s[1]; });
 
   // 다음 배치 시각
-  var bEl = document.getElementById('nextBatchTime');
+  var bEl = document.getElementById('next-batch-time');
   if (bEl) {
     var now = new Date();
     var kst = new Date(now.getTime()+(9*60-now.getTimezoneOffset())*60000);
@@ -5324,6 +5348,23 @@ function renderRecentIssued() {
   }).join('');
 }
 
+/* ★ 동행복권 회차 결과 조회 → Promise<동행복권 원본 형식 {returnValue, drwtNo1..6, bnusNo, ...}> */
+function fetchLottoRound(rn) {
+  function norm(d) { if (d && d.data && d.data.returnValue) d = d.data; if (!d || d.returnValue !== 'success') throw new Error('no data'); return d; }
+  var official = 'https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo=' + rn;
+  return fetch(apiUrl('/api/lotto?drwNo=' + rn)).then(function(r){ if (!r.ok) throw 0; return r.json(); }).then(norm)
+    .catch(function(){ return fetch('https://corsproxy.io/?' + encodeURIComponent(official)).then(function(r){ return r.json(); }).then(norm); });
+}
+function lottoNums(d) { return [d.drwtNo1,d.drwtNo2,d.drwtNo3,d.drwtNo4,d.drwtNo5,d.drwtNo6]; }
+function rankOf(nums, winNums, bonus) {
+  var m = (nums||[]).filter(function(n){ return winNums.indexOf(n) >= 0; }).length;
+  if (m === 6) return 1;
+  if (m === 5 && (nums||[]).indexOf(bonus) >= 0) return 2;
+  if (m === 5) return 3;
+  if (m === 4) return 4;
+  return 0;
+}
+
 /* 동행복권 조회 */
 function dhQuery() {
   var rnEl=document.getElementById('dh-round'); if(!rnEl) return;
@@ -5331,8 +5372,7 @@ function dhQuery() {
   var res=document.getElementById('dh-result');
   if(res) res.style.display='block';
   if(res) res.innerHTML='<span style="color:#fbbf24">⏳ 조회중...</span>';
-  var url='https://corsproxy.io/?'+encodeURIComponent('https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo='+rn);
-  fetch(url).then(function(r){return r.json();}).then(function(data){
+  fetchLottoRound(rn).catch(function(){ return {returnValue:'fail'}; }).then(function(data){
     if(data.returnValue!=='success'){if(res)res.innerHTML='<span style="color:#f87171">❌ 데이터 없음</span>';return;}
     var nums=[data.drwtNo1,data.drwtNo2,data.drwtNo3,data.drwtNo4,data.drwtNo5,data.drwtNo6];
     var bonus=data.bnusNo;
@@ -5382,83 +5422,92 @@ function runDraw() {
   loadDrawAnalysis();
 }
 
-/* 추첨 분석 */
+/* 추첨 분석 — ★ 2026-10-04: runDraw 결과 형식에 맞춰 다시 연결
+   상금 정책(기존 값 유지): 코인 종류별로, 입금 확인된 응모 수의 50% = 당첨 재원
+   1등 70% · 2등 20% · 3등 7% (같은 등수 여러 명이면 나눔) · 4등 고정 2개, 운영 50% */
+var PRIZE_SHARE = {1:0.70, 2:0.20, 3:0.07};
+var PRIZE_FIXED_4 = 2;
+function computePrizes(r) {
+  var conf = loadSerials().filter(function(e){ return e.depositConfirmed && e.status!=='cancelled' && !e.isPrize && parseInt(e.round)===r.drwNo; });
+  var pool = {WLD:0,XRP:0,USDT:0};
+  conf.forEach(function(e){ var c=e.coinType||'WLD'; if (pool[c]!==undefined) pool[c]++; });
+  Object.keys(pool).forEach(function(c){ pool[c] = Math.floor(pool[c]*0.5); });
+  var cnt = {};
+  r.winners.forEach(function(w){ var k=(w.entry.coinType||'WLD')+'|'+w.rank; cnt[k]=(cnt[k]||0)+1; });
+  r.winners.forEach(function(w){
+    var c = w.entry.coinType||'WLD';
+    w.prize = w.rank===4 ? PRIZE_FIXED_4 : Math.max(1, Math.floor(pool[c]*PRIZE_SHARE[w.rank]/cnt[c+'|'+w.rank]));
+    w.coin = c;
+  });
+  return { conf: conf, pool: pool };
+}
 function loadDrawAnalysis() {
   if(!lastDrawResult) try{lastDrawResult=JSON.parse(localStorage.getItem('wld_last_draw')||'null');}catch(e){}
   var r=lastDrawResult;
-  var allConf=loadSerials().filter(function(e){return e.depositConfirmed;});
-  var n=allConf.length;
-  var prizePool=n*0.5;
-  var daTotal=document.getElementById('da-total-prize');
-  if(daTotal) daTotal.textContent=(n*10000*0.5).toLocaleString()+'원 (추정)';
-  var tbody=document.getElementById('da-winners');
-  if(!tbody) return;
-  if(!r||!r.winners||!r.winners.length){
-    tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,.3);padding:20px">당첨자 없음 (대조 미실행)</td></tr>';
+  var set=function(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; };
+  var tbody=document.getElementById('winnerTableBody');
+  var rankEl=document.getElementById('rankAnalysisList');
+  if(!r||!r.winners){
+    if(tbody) tbody.innerHTML='<tr><td colspan="6" class="no-winner">추첨 실행 후 당첨자가 표시됩니다</td></tr>';
     return;
   }
-  var rankCount={1:0,2:0,3:0,4:0};
-  r.winners.forEach(function(w){if(w.rank<=4)rankCount[w.rank]++;});
-  // ★ 당첨 정책: 응모권 장수 지급 (1~4등만, 해당 코인 종류의 응모권)
-  var totalPool = Math.floor(n * 0.5); // 당첨 재원 = 확인응모의 50% (장 단위)
-  var rankTickets = {
-    1: Math.floor(totalPool * 0.70),  // 1등: 재원의 70%
-    2: Math.floor(totalPool * 0.20),  // 2등: 재원의 20%
-    3: Math.floor(totalPool * 0.07),  // 3등: 재원의 7%
-    4: 2   // 4등: 고정 2장
-  };
-  tbody.innerHTML=r.winners.filter(function(w){return w.rank<=4;}).map(function(w){
-    var cnt=rankCount[w.rank]||1;
-    var tkts=Math.max(1, Math.floor((rankTickets[w.rank]||1)/cnt)); // 최소 1장 보장
-    var rc=w.rank===1?'#ffd700':w.rank===2?'#e6c200':w.rank===3?'#c9a800':'#a78bfa';
-    var coin=w.entry.coinType||'WLD';
-    var ico=coin==='XRP'?'💧':coin==='USDT'?'💵':'🌐';
-    return '<tr>'+
-      '<td style="color:'+rc+';font-weight:900">'+w.rank+'등</td>'+
-      '<td style="font-size:10px;color:rgba(255,255,255,.6);font-family:monospace">'+(w.entry.serial||'⏳').slice(0,18)+'</td>'+
-      '<td style="font-size:11px">'+ico+' '+(w.entry.wallet||'-').slice(0,10)+'...</td>'+
-      '<td style="color:#ffd700;font-weight:800">🪙 '+tkts+'개 <span style="font-size:10px;color:rgba(255,255,255,.5)">('+coin+' 코인)</span></td>'+
-      '<td><button onclick="grantWinnerTickets(\''+(w.entry.serial||'')+'\',\''+coin+'\','+tkts+')" '+
-      'style="font-size:10px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#4ade80;padding:3px 8px;border-radius:6px;cursor:pointer">🎟️ 지급</button></td>'+
-      '</tr>';
+  var pz = computePrizes(r);
+  var wallets = {}; pz.conf.forEach(function(e){ wallets[(e.wallet||'').toLowerCase()] = 1; });
+  var totalPool = pz.pool.WLD + pz.pool.XRP + pz.pool.USDT;
+  set('da-total-applicants', Object.keys(wallets).length);
+  set('da-total-tickets', pz.conf.length+'장 응모 · 제'+r.drwNo+'회');
+  set('da-total-winners', r.winners.length);
+  set('da-win-rate', '당첨률 '+(pz.conf.length? (r.winners.length/pz.conf.length*100).toFixed(1):0)+'%');
+  set('da-pool', totalPool+'개');
+  set('da-operating', (pz.conf.length-totalPool)+'개');
+  var sum={WLD:0,XRP:0,USDT:0}; r.winners.forEach(function(w){ sum[w.coin]+=w.prize; });
+  set('da-total-prize', 'WLD '+sum.WLD+' · XRP '+sum.XRP+' · USDT '+sum.USDT);
+  set('da-prize-krw', '당첨번호 '+r.winNums.join(' ')+' + 보너스 '+r.bonusNum);
+  if (rankEl) {
+    rankEl.innerHTML=[1,2,3,4].map(function(rk){
+      var ws=r.winners.filter(function(w){return w.rank===rk;});
+      var label={1:'1등 (6개 일치)',2:'2등 (5개+보너스)',3:'3등 (5개 일치)',4:'4등 (4개 일치)'}[rk];
+      var amt=ws.length? ws.map(function(w){return w.prize+' '+w.coin;}).filter(function(v,i,a){return a.indexOf(v)===i;}).join(', ')+' / 1인' : '—';
+      return '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px">'
+        +'<span style="color:#ffd700;font-weight:800">'+label+'</span>'
+        +'<span style="color:rgba(255,255,255,.8)">'+ws.length+'명 · '+amt+'</span></div>';
+    }).join('');
+  }
+  if(!tbody) return;
+  if(!r.winners.length){ tbody.innerHTML='<tr><td colspan="6" class="no-winner">당첨자가 없습니다</td></tr>'; return; }
+  var paid = _loadJson('wld_prize_paid_v1');
+  tbody.innerHTML=r.winners.slice().sort(function(a,b){return a.rank-b.rank;}).map(function(w){
+    var e=w.entry, key=r.drwNo+'|'+(e.serial||e.fbKey);
+    var balls=(e.nums||[]).map(function(n){ return '<div class="w-ball'+(r.winNums.indexOf(n)>=0?' match':'')+'">'+n+'</div>'; }).join('');
+    var ico=w.coin==='XRP'?'💧':w.coin==='USDT'?'💵':'🌐';
+    var done=paid[key];
+    var action= done
+      ? '<span style="font-size:10px;color:#4ade80">✅ 지급완료<br>'+String(done.at||'').slice(5,16).replace('T',' ')+'</span>'
+      : '<button onclick="markPrizePaid(\''+key.replace(/'/g,'')+'\')" style="font-size:10px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#4ade80;padding:4px 8px;border-radius:6px;cursor:pointer">지급 완료 처리</button>';
+    return '<tr>'
+      +'<td><span class="rank-badge-sm r'+Math.min(w.rank,3)+'">'+w.rank+'등</span></td>'
+      +'<td><div class="winner-nums-mini">'+balls+'</div></td>'
+      +'<td style="color:#ffd700;font-weight:700;white-space:nowrap">'+ico+' '+w.prize+' '+w.coin+'</td>'
+      +'<td><span class="winner-serial" onclick="copySerial(\''+(e.serial||'')+'\')">'+(e.serial||'-')+'</span></td>'
+      +'<td><span class="winner-addr" onclick="copyToClipboard(\''+(e.wallet||'')+'\');showToast(\'📋 지갑주소 복사됨 — 이 주소로 '+w.prize+' '+w.coin+' 전송\')">'+(e.wallet||'-')+'</span></td>'
+      +'<td>'+action+'</td></tr>';
   }).join('');
 }
 
-/* ★ 당첨 코인 지급 처리 (지급 기록 저장) */
-function grantWinnerTickets(winnerSerial, coinType, count) {
-  if (!winnerSerial) { showToast('⚠️ 시리얼 없는 당첨자'); return; }
-  if (!confirm('🏆 당첨자에게 '+coinType+' 코인 '+count+'개를 지급 처리하시겠습니까?\n(플랫폼 지갑에서 당첨자 지갑으로 전송)')) return;
-  var list = loadSerials();
-  var winner = list.find(function(e){ return e.serial === winnerSerial; });
-  var now = new Date();
-  for (var i = 0; i < count; i++) {
-    var fbKey = 'prize_' + Date.now() + '_' + i;
-    var entry = {
-      fbKey: fbKey,
-      serial: '',
-      nums: [],
-      round: 1123, // 다음 회차용
-      issuedAt: now.toISOString(),
-      status: 'confirmed',       // 당첨 지급분은 즉시 확정
-      depositConfirmed: true,
-      confirmedAt: now.toISOString(),
-      smsSent: false,
-      idx: list.length + i + 1,
-      wallet: winner ? winner.wallet : '',
-      phone: winner ? winner.phone : '',
-      coinType: coinType,
-      isPrize: true,             // ★ 당첨 지급 표시
-      prizeFrom: winnerSerial    // 어느 당첨에서 나온 지급인지
-    };
-    entry.serial = generateSerial(coinType);
-    list.push(entry);
-    fbSaveEntry(entry);
-  }
-  try { localStorage.setItem(SERIAL_KEY, JSON.stringify(list)); } catch(e) {}
-  showToast('🪙 '+coinType+' 코인 '+count+'개 지급 처리 완료!');
-  try { refreshDashboard(); } catch(e) {}
-  try { renderSerialTable(''); } catch(e) {}
+/* ★ 당첨금 지급 완료 기록 (관리자가 플랫폼 지갑에서 직접 전송한 뒤 누름) */
+function markPrizePaid(key) {
+  if (!admLoggedIn) { showToast('🔒 관리자 로그인 필요'); return; }
+  var tx = prompt('당첨금을 전송한 거래 해시(TX)를 입력하세요 (모르면 비워 두고 확인)', '');
+  if (tx === null) return;
+  var paid = _loadJson('wld_prize_paid_v1');
+  paid[key] = { at: new Date().toISOString(), tx: (tx||'').trim(), by: 'Admin '+selectedAdmId };
+  _saveJson('wld_prize_paid_v1', paid);
+  if (fbReady && fbDB && fbIsAdmin) { try { fbDB.ref('wld_lotto/payouts/'+key.replace(/[.#$\[\]\/|]/g,'_')).set(paid[key]); } catch(e) {} }
+  showToast('✅ 지급 완료로 기록했습니다');
+  loadDrawAnalysis();
 }
+/* 구버전 호환 — 당첨 지급은 이제 '지급 완료 처리'로 기록 */
+function grantWinnerTickets() { showToast('ℹ️ 당첨자 명단에서 [지급 완료 처리]를 이용하세요'); }
 
 /* SMS 발송 없음 - 응모권 직접 지급 방식으로 변경 */
 function sendWinnerSms(phone,rank,prize) { /* 비사용 */ }
