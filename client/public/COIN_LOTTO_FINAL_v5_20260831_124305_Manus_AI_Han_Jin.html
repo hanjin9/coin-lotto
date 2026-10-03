@@ -1035,6 +1035,31 @@ body {
 /* ███ 토스트 ███ */
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#d4a017;color:#000;padding:9px 22px;border-radius:24px;font-size:13px;font-weight:800;z-index:999;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
 .toast.show{opacity:1}
+
+/* ★ 2026-10-04 모바일 정리: 당첨자 명단 표는 가로 스크롤, 칸 내용은 한 줄 */
+.winner-tbl{width:100%;min-width:600px;border-collapse:collapse}
+.winner-tbl th,.winner-tbl td{white-space:nowrap;padding:8px 6px;vertical-align:middle}
+.winner-nums-mini{display:flex;gap:3px;flex-wrap:nowrap}
+.winner-addr,.winner-serial{display:inline-block;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;cursor:pointer}
+button[onclick="admLogout()"]{white-space:nowrap}
+
+/* ★ 2026-10-04: 당첨 분석 섹션 스타일 (클래스만 있고 스타일이 없던 부분) */
+.draw-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.draw-sum-card{background:rgba(0,0,0,.4);border:1px solid rgba(255,200,0,.18);border-radius:12px;padding:12px 8px;text-align:center}
+.draw-sum-val{font-size:22px;font-weight:900;color:#ffd700;line-height:1.2}
+.draw-sum-lbl{font-size:12px;font-weight:700;color:rgba(255,255,255,.75);margin-top:4px}
+.draw-sum-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:2px}
+.total-prize-box{background:linear-gradient(135deg,rgba(212,160,23,.15),rgba(255,215,0,.06));border:1.5px solid rgba(255,200,0,.45);border-radius:14px;padding:14px;text-align:center;margin-bottom:14px}
+.total-prize-val{font-size:20px;font-weight:900;color:#ffd700;margin-top:4px}
+.w-ball{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:1.5px solid rgba(255,255,255,.25);color:rgba(255,255,255,.7);flex:0 0 auto}
+.w-ball.match{border-color:#ffd700;background:rgba(255,200,0,.2);color:#ffd700}
+.rank-badge-sm{display:inline-block;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:900;background:rgba(167,139,250,.15);color:#a78bfa;border:1px solid rgba(167,139,250,.4)}
+.rank-badge-sm.r1{background:rgba(255,215,0,.18);color:#ffd700;border-color:rgba(255,215,0,.6)}
+.rank-badge-sm.r2{background:rgba(230,194,0,.14);color:#e6c200;border-color:rgba(230,194,0,.5)}
+.rank-badge-sm.r3{background:rgba(201,168,0,.12);color:#c9a800;border-color:rgba(201,168,0,.45)}
+.no-winner{text-align:center;color:rgba(255,255,255,.35);padding:20px!important;white-space:normal!important}
+.winner-tbl th{font-size:11px;color:rgba(255,200,0,.7);border-bottom:1px solid rgba(255,200,0,.2);text-align:left}
+.winner-tbl td{border-bottom:1px solid rgba(255,255,255,.06);font-size:12px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
@@ -2084,12 +2109,12 @@ body {
           
         </div>
         <div style="font-size:12px;color:rgba(255,255,255,.4);margin-bottom:10px;line-height:1.6">
-          등수 · 지갑주소 · 시리얼 · 당첨금 · 문자발송 상태를 한눈에 관리합니다
+          등수 · 당첨금 · 지갑주소(탭하면 복사) · 지급 처리 상태를 한눈에 관리합니다
         </div>
         <div style="overflow-x:auto">
           <table class="winner-tbl">
             <thead><tr>
-              <th>등수</th><th>응모번호</th><th>당첨응모권</th><th>시리얼</th><th>지갑주소</th><th>처리</th>
+              <th>등수</th><th>응모번호</th><th>당첨금</th><th>시리얼</th><th>지갑주소</th><th>지급</th>
             </tr></thead>
             <tbody id="winnerTableBody">
               <tr><td colspan="6" class="no-winner">추첨 실행 후 당첨자가 표시됩니다</td></tr>
@@ -5485,7 +5510,7 @@ function loadDrawAnalysis() {
       ? '<span style="font-size:10px;color:#4ade80">✅ 지급완료<br>'+String(done.at||'').slice(5,16).replace('T',' ')+'</span>'
       : '<button onclick="markPrizePaid(\''+key.replace(/'/g,'')+'\')" style="font-size:10px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#4ade80;padding:4px 8px;border-radius:6px;cursor:pointer">지급 완료 처리</button>';
     return '<tr>'
-      +'<td><span class="rank-badge-sm r'+Math.min(w.rank,3)+'">'+w.rank+'등</span></td>'
+      +'<td><span class="rank-badge-sm r'+w.rank+'">'+w.rank+'등</span></td>'
       +'<td><div class="winner-nums-mini">'+balls+'</div></td>'
       +'<td style="color:#ffd700;font-weight:700;white-space:nowrap">'+ico+' '+w.prize+' '+w.coin+'</td>'
       +'<td><span class="winner-serial" onclick="copySerial(\''+(e.serial||'')+'\')">'+(e.serial||'-')+'</span></td>'
