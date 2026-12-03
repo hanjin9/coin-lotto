@@ -111,6 +111,7 @@ async function evaluateDraw(ctx, round, actor) {
   return settle(ctx, round, best.nums, best.bonus, { signers: best.uids, official }, actor);
 }
 
+/** 이월 잔액 — 코인별 최소단위 정수(E.DEC). 장부(cl/carryLedger) 값도 전부 최소단위 정수다. */
 async function carryBalances(ctx) {
   const led = (await ctx.db.ref('cl/carryLedger').get()).val() || {};
   const out = {};
@@ -154,8 +155,8 @@ async function finishSettle(ctx, round, actor) {
     if (have[id]) continue;                                   // 재실행: 이미 진행된 지급 건은 건드리지 않는다
     if (!(e.uid in addrCache)) addrCache[e.uid] = (await db.ref('cl/users/' + e.uid + '/payout').get()).val() || {};
     const a = addrCache[e.uid][w.coin];
-    const rec = { id, round, coin: w.coin, rank: w.rank, amount: w.amount, entryId: w.id, uid: e.uid, serial: e.serial,
-                  status: w.amount > 0 ? 'won' : 'zero', wonAt: base, deadline, channel: 'manual' };
+    const rec = { id, round, coin: w.coin, rank: w.rank, amount: w.amount, amountUnits: w.amountUnits, entryId: w.id, uid: e.uid, serial: e.serial,
+                  status: w.amountUnits > 0 ? 'won' : 'zero', wonAt: base, deadline, channel: 'manual' };
     if (a && a.address) { rec.payoutAddress = a.address; if (a.tag != null) rec.payoutTag = a.tag; }
     up['cl/payouts/' + id] = rec;
     up['cl/payoutPublic/' + e.serial] = { round, coin: w.coin, rank: w.rank, amount: w.amount, status: rec.status, deadline };
@@ -165,8 +166,12 @@ async function finishSettle(ctx, round, actor) {
   const stats = {};
   E.COINS.forEach(c => {
     const r = result.byCoin[c];
-    stats[c] = { entries: r.entries, fund0: r.fund0, carryIn: r.carryIn, pool: r.pool, rankCount: r.rankCount, payPer: r.payPer,
-                 paidTotal: r.paidTotal, subsidy: r.subsidy, operatingNet: r.operatingNet, carryOut: r.carryOut, rank4Reduced: r.rank4Reduced };
+    const f = v => E.fmtUnits(v, c);   // 화면·CSV용 코인 문자열. 원래 정수는 units 에 보존
+    stats[c] = { entries: r.entries, fund0: f(r.fund0), carryIn: f(r.carryIn), pool: f(r.pool), rankCount: r.rankCount,
+                 payPer: { 1: f(r.payPer[1]), 2: f(r.payPer[2]), 3: f(r.payPer[3]), 4: f(r.payPer[4]) },
+                 paidTotal: f(r.paidTotal), subsidy: f(r.subsidy), operatingNet: f(r.operatingNet), carryOut: f(r.carryOut), rank4Reduced: r.rank4Reduced,
+                 dec: E.DEC[c], units: { unit: r.unit, entries: r.units, fund0: r.fund0, carryIn: r.carryIn, pool: r.pool, paidTotal: r.paidTotal,
+                   subsidy: r.subsidy, operatingNet: r.operatingNet, carryOut: r.carryOut } };
     up['cl/carryLedger/' + c + '/settle_' + round] = r.carryOut - r.carryIn;
   });
   up['cl/draws/' + round + '/state'] = 'settled';

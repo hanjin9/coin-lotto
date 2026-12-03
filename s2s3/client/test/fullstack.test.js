@@ -9,6 +9,7 @@ const T = require('./harness');
 const { H, routes, sleep, until } = T;
 const V = require(T.SRV + '/src/vault'), DR = require(T.SRV + '/src/draw');
 const { verifyAuditChain } = require(T.SRV + '/src/audit');
+const { toAtomic } = require(T.SRV + '/src/util');
 const { TRANSFER_TOPIC, pad32 } = require(T.SRV + '/src/chain');
 const { Interface } = require(T.SRV + '/node_modules/ethers');
 const WIN = [3, 15, 22, 31, 38, 44], BONUS = 7, CUT = H.kst(2026, 12, 5, 12, 0), DRAW = H.kst(2026, 12, 5, 20, 45);
@@ -48,7 +49,7 @@ function xrpDeposit(ctx, o) { tick(ctx); return H.xrpEntry(ctx, o); }
 function receipt(ctx, coin, to, units, from) {
   const tok = ctx.cfg.tokens[coin], h = H.hash64(0x77000 + Object.keys(ctx.chain.receipts).length);
   ctx.chain.receipts[h] = { status: '0x1', blockNumber: '0x' + (ctx.chain.latest - 100).toString(16), logs: [{ address: tok.address, logIndex: '0x0',
-    data: '0x' + (BigInt(units) * 10n ** BigInt(tok.decimals)).toString(16), topics: [TRANSFER_TOPIC, pad32(from || ctx.cfg.treasuryEvm), pad32(to)] }] };
+    data: '0x' + BigInt(toAtomic(units, tok.decimals)).toString(16), topics: [TRANSFER_TOPIC, pad32(from || ctx.cfg.treasuryEvm), pad32(to)] }] };
   return h;
 }
 
@@ -196,7 +197,7 @@ test('전체 흐름 — 고객·임원·오너가 화면만으로 한 회차를 
   const first = pays.find(p => p.coin === 'WLD' && p.rank === 1);
   $(A, 'winCheckInput').value = first.serial.toLowerCase(); A.win.checkMyWin();
   await until(() => /1등 당첨/.test(txt(A, 'winCheckResult')), 3000, '당첨 조회');
-  assert.equal(first.amount, 14, '43장 → 재원 21 → 1등 14개'); assert.match(txt(A, 'winCheckResult'), /WLD 14개/);
+  assert.equal(first.amount, '15.05', '43장 → 재원 21.5 → 1등 15.05개 (소수점 지급)'); assert.match(txt(A, 'winCheckResult'), /WLD 15\.05개/);
   assert.match(txt(A, 'winCheckResult'), /청구 가능 — 남은 90일/); assert.match(txt(A, 'winCheckResult'), /청구하지 않으면 지급되지 않습니다/);
   $(A, 'winCheckInput').value = 'W-ZZZZ-ZZZZ-ZZZZ'; A.win.checkMyWin();
   await until(() => /일치하는 응모 기록이 없습니다/.test(txt(A, 'winCheckResult')));
@@ -218,7 +219,7 @@ test('전체 흐름 — 고객·임원·오너가 화면만으로 한 회차를 
   clickAct(O, 'tab', '[data-tab="pay"]'); await until(() => O.doc.querySelector('[data-act="payFilter"]'));
   clickAct(O, 'payFilter', '[data-f="approved"]'); await until(() => O.doc.querySelector('[data-act="finalize"]'), 4000, '확정 버튼');
   clickAct(O, 'batchCopy', '[data-coin="WLD"]'); await until(() => O.win.__clip);
-  assert.match(O.win.__clip, new RegExp('^' + first.payoutAddress + ',\\d+,' + first.id + '$'));
+  assert.match(O.win.__clip, new RegExp('^' + first.payoutAddress + ',' + first.amount.replace('.', '\\.') + ',' + first.id + '$'));
   clickAct(O, 'finalize'); await modalOk(O, { tx: receipt(ctx, 'WLD', '0x3333333333333333333333333333333333333333', first.amount) });
   await until(() => /해당 지급이 없습니다/.test(toastOf(O)), 3000, '엉뚱한 주소로 보낸 송금은 인정되지 않는다');
   clickAct(O, 'finalize'); await modalOk(O, { tx: receipt(ctx, 'WLD', first.payoutAddress, first.amount) });
@@ -290,7 +291,7 @@ test('금고 경로 — 관리자·고객 화면이 보내는 트랜잭션이 �
   clickAct(O, 'vaultRound'); await until(() => O.doc.querySelector('[data-act="vPrepare"][data-coin="WLD"]'));
   clickAct(O, 'vPrepare', '[data-coin="WLD"]'); await until(() => O.doc.querySelector('[data-act="vFund"][data-coin="WLD"]'), 4000, '루트 준비 → 송금 버튼');
   const prep = ctx.db.dump('cl/vault/1253/WLD');
-  assert.equal(prep.count, 1); assert.equal(prep.total, (14n * 10n ** 18n).toString(), '41장 → 재원 20 → 1등 14');
+  assert.equal(prep.count, 1); assert.equal(prep.total, (1435n * 10n ** 16n).toString(), '41장 → 재원 20.5 → 1등 14.35 (소수점 지급)');
   assert.equal(O.doc.querySelector('[data-act="vPublish"][data-coin="WLD"]').disabled, true, '금고 잔액이 부족하면 루트 승인 버튼이 잠긴다');
   clickAct(O, 'vFund', '[data-coin="WLD"]'); await modalOk(O, {}); await until(() => signer.sent.length === 3);
   const erc = new Interface(['function transfer(address,uint256)']);
@@ -310,7 +311,7 @@ test('금고 경로 — 관리자·고객 화면이 보내는 트랜잭션이 �
   for (const p of [A, O]) { assert.deepEqual(p.errors, []); p.close(); }
 });
 
-test('소액 회차 — 등수에 들었어도 지급액이 0이면 당첨 축하로 표시하지 않는다', async () => {
+test('소액 회차 — 3장만 있어도 1등 1.05개 지급·청구 가능 / 지급액 0 건은 당첨 축하로 표시하지 않는다', async () => {
   const world = T.makeWorld({ drawQuorum: 1 }), ctx = world.ctx, wallet = T.fakeWallet();
   const A = await customer(world, 'small@test.com', wallet);
   await A.win.CLUser.registerWallet();
@@ -322,7 +323,16 @@ test('소액 회차 — 등수에 들었어도 지급액이 0이면 당첨 축�
   ctx.setTime(CUT + DR.COMMIT_GRACE_MS + 1000); await routes.dispatch('admin', ctx, adm, { action: 'commitNow', data: { round: 1253 } });
   ctx.setTime(DRAW); await routes.dispatch('admin', ctx, adm, { action: 'submitDrawNumbers', data: { round: 1253, nums: WIN, bonus: BONUS } });
   const pay = Object.values(ctx.db.dump('cl/payouts'))[0];
-  assert.equal(pay.rank, 1); assert.equal(pay.amount, 0, '3장 → 재원 1 → 1등 70% = 0.7 → 버림 0');
+  assert.equal(pay.rank, 1); assert.equal(pay.amount, '1.05', '3장 → 재원 1.5 → 1등 70% = 1.05 (예전 1개 단위 규칙이면 0)');
+  assert.equal(pay.status, 'won');
+  $(A, 'winCheckInput').value = pay.serial; A.win.checkMyWin();
+  await until(() => /1\.05개/.test(txt(A, 'winCheckResult')), 3000, '1.05개 당첨 표시');
+  assert.doesNotMatch(txt(A, 'winCheckResult'), /지급액이 없습니다/);
+  await A.win.CLUser.sync();
+  assert.ok(A.doc.querySelector('#svAccount button[onclick*="CLUser.claim("]'), '소액 당첨도 청구 버튼이 있다');
+  // 방어 경로: 지급 최소단위 미만으로 0이 된 건(소수점 지급 이후 사실상 발생하지 않음)을 강제로 만들어 화면 처리를 확인
+  ctx.db._set(['cl', 'payouts', pay.id, 'amount'], '0'); ctx.db._set(['cl', 'payouts', pay.id, 'amountUnits'], 0); ctx.db._set(['cl', 'payouts', pay.id, 'status'], 'zero');
+  ctx.db._set(['cl', 'payoutPublic', pay.serial, 'amount'], '0'); ctx.db._set(['cl', 'payoutPublic', pay.serial, 'status'], 'zero');
   $(A, 'winCheckInput').value = pay.serial; A.win.checkMyWin();
   await until(() => /지급액이 없습니다/.test(txt(A, 'winCheckResult')), 3000, '지급액 0 안내');
   assert.doesNotMatch(txt(A, 'winCheckResult'), /🎉|청구 가능|처리 중/);

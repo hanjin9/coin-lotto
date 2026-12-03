@@ -293,8 +293,8 @@
       var head = '<div style="margin-bottom:6px">' + (COIN_ICO[r.coin] || '') + ' ' + esc(r.coin) + ' · 제' + r.round + '회</div><div style="margin-bottom:8px">' + ballsHtml(r.nums) + '</div>';
       if (!r.drawn) { out.innerHTML = plain(head + '<b style="color:#fff">응모 완료 — 아직 추첨 전입니다.</b><br>추첨(토요일 20:45) 후 다시 조회해 주세요.'); return; }
       if (!r.won) { out.innerHTML = plain(head + '아쉽지만 이번 회차에는 당첨되지 않았습니다.'); return; }
-      if (r.status === 'zero' || !(Number(r.amount) > 0)) {  // 등수에는 들었지만 재원이 1개 미만이라 지급액이 0인 경우 — '당첨 축하'로 보이면 안 된다
-        out.innerHTML = plain(head + '<b style="color:#fff">' + r.rank + '등 번호와 일치합니다.</b><br>다만 이번 회차는 이 등수에 배정된 재원이 코인 1개에 못 미쳐 <b>지급액이 없습니다</b>. 배정되지 못한 재원은 다음 회차로 이월됩니다.'); return;
+      if (r.status === 'zero' || !(Number(r.amount) > 0)) {  // 등수에는 들었지만 배정 재원이 지급 최소단위(WLD·XRP 0.0001 · USDT 0.01) 미만이라 0인 경우 (소수점 지급 이후 극히 드묾) — '당첨 축하'로 보이면 안 된다
+        out.innerHTML = plain(head + '<b style="color:#fff">' + r.rank + '등 번호와 일치합니다.</b><br>다만 이번 회차는 이 등수에 배정된 재원이 지급 최소단위(WLD·XRP 0.0001개, USDT 0.01개)에 못 미쳐 <b>지급액이 없습니다</b>. 배정되지 못한 재원은 다음 회차로 이월됩니다.'); return;
       }
       var stt = r.status === 'paid' ? '<span style="color:#34d399;font-weight:800">지급 완료</span>'
         : r.status === 'expired' ? '<span style="color:#f87171;font-weight:800">청구 기한 만료</span>'

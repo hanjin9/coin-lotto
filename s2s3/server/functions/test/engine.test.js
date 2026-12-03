@@ -122,10 +122,10 @@ test('회차 전체 — 코인별 독립, 미지 코인 거부', () => {
   const mk = (id, coin, nums) => ({ id, coin, nums });
   const tickets = [mk('1', 'WLD', W), mk('2', 'XRP', W), mk('3', 'USDT', [3, 15, 22, 31, 1, 2])];
   for (let i = 0; i < 40; i++) tickets.push(mk('w' + i, 'WLD', [1, 2, 4, 5, 6, 8]));
-  const r = E.settleRound({ round: 1253, nums: [44, 38, 31, 22, 15, 3], bonus: B, tickets, carryIn: { XRP: 100 } });
+  const r = E.settleRound({ round: 1253, nums: [44, 38, 31, 22, 15, 3], bonus: B, tickets, carryIn: { XRP: 1000000 } });   // 이월은 최소단위 (XRP 100개)
   assert.equal(r.byCoin.WLD.entries, 41); assert.equal(r.byCoin.XRP.entries, 1); assert.equal(r.byCoin.USDT.entries, 1);
-  assert.equal(r.byCoin.XRP.pool, 100, 'XRP 이월만 XRP 풀에 들어간다');
-  assert.equal(r.byCoin.WLD.pool, 20);
+  assert.equal(r.byCoin.XRP.pool, 5000 + 1000000, 'XRP 이월만 XRP 풀에 들어간다 (재원 0.5 + 이월 100)');
+  assert.equal(r.byCoin.WLD.pool, 205000, 'WLD 41장 → 재원 20.5개');
   assert.equal(r.winners.length, 3);
   assert.deepEqual(r.nums, [3, 15, 22, 31, 38, 44]);
   E.COINS.forEach(c => E.assertConservation(r.byCoin[c]));

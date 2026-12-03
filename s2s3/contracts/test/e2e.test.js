@@ -9,6 +9,7 @@ const S = '../../server/functions/';
 const D = require(S + 'src/deposits'), T = require(S + 'src/tickets'), DR = require(S + 'src/draw'), P = require(S + 'src/payouts'), V = require(S + 'src/vault');
 const R = require(S + 'src/rounds'), E = require(S + 'src/engine');
 const { verifyAuditChain } = require(S + 'src/audit');
+const { toAtomic } = require(S + 'src/util');   // 소수점 지급: 코인 문자열 → 체인 최소단위
 const { merge } = require(S + 'src/config');
 const { FakeDb } = require(S + 'test/fakedb');
 
@@ -84,7 +85,7 @@ describe('종단: 입금 → 응모 → 확정 → 정산 → 금고 수령 / �
     await DR.submitDrawNumbers(ctx, EXEC, { round, nums: WIN, bonus: BONUS });
     const st = await DR.submitDrawNumbers(ctx, OWNER, { round, nums: WIN, bonus: BONUS });
     expect(st.finalized).to.equal(true); expect(st.winnerCount).to.equal(6);
-    for (const c of E.COINS) expect(st.byCoin[c].entries + st.byCoin[c].carryIn).to.equal(st.byCoin[c].paidTotal + st.byCoin[c].carryOut + st.byCoin[c].operatingNet);
+    for (const c of E.COINS) { const u = st.byCoin[c].units; expect(u.entries + u.carryIn).to.equal(u.paidTotal + u.carryOut + u.operatingNet); }   // 소수점 지급: 최소단위로 보존 검사
     await vault.connect(s1).finalizeDraw(round, st.nums, st.bonus); await vault.connect(s2).finalizeDraw(round, st.nums, st.bonus);
 
     // ── 5. 금고 루트 준비 → 입금 → 2인 게시 ──
@@ -115,7 +116,7 @@ describe('종단: 입금 → 응모 → 확정 → 정산 → 금고 수령 / �
     await time.increase(CHALLENGE + 1); await sync();
     const before = await WLD.balanceOf(alice.address);
     await vault.connect(outsider).claim(pr.round, pr.token, pr.index, pr.account, pr.amount, pr.proof);      // 가스는 제3자가 대납
-    expect((await WLD.balanceOf(alice.address)) - before).to.equal(BigInt(a1.amount) * E18);
+    expect((await WLD.balanceOf(alice.address)) - before).to.equal(BigInt(toAtomic(a1.amount, 18)));
     const pb = await V.myVaultProof(ctx, 'uid-bob', { payoutId: b4.id });
     await vault.connect(bob).claim(pb.round, pb.token, pb.index, pb.account, pb.amount, pb.proof);
     await mine(6); await sync();
@@ -128,8 +129,8 @@ describe('종단: 입금 → 응모 → 확정 → 정산 → 금고 수령 / �
     // ── 7. 수동 경로(carol): 청구 → 승인 → 실제 송금 → 서버가 영수증으로 검증 ──
     await P.registerClaim(ctx, EXEC, { payoutId: c4.id, address: carol.address, memo: '시리얼·거래소 출금내역 대조 완료' });
     await P.approvePayout(ctx, EXEC2, { payoutId: c4.id });
-    const wrong = await WLD.connect(treasury).transfer(outsider.address, BigInt(c4.amount) * E18);            // 엉뚱한 주소로 보낸 송금
-    const right = await WLD.connect(treasury).transfer(carol.address, BigInt(c4.amount) * E18);
+    const wrong = await WLD.connect(treasury).transfer(outsider.address, BigInt(toAtomic(c4.amount, 18)));            // 엉뚱한 주소로 보낸 송금
+    const right = await WLD.connect(treasury).transfer(carol.address, BigInt(toAtomic(c4.amount, 18)));
     err = null; try { await P.finalizePayout(ctx, OWNER, { payoutId: c4.id, txHash: right.hash }); } catch (e) { err = e; }
     expect(err && err.message).to.match(/확인 수/);
     await mine(6); await sync();
@@ -147,9 +148,10 @@ describe('종단: 입금 → 응모 → 확정 → 정산 → 금고 수령 / �
     const sx = await V.syncVault(ctx);
     expect(sx.expired).to.equal(3);
     const carry = await DR.carryBalances(ctx);
-    expect(carry.WLD).to.equal(st.byCoin.WLD.carryOut + unclaimed.reduce((s, p) => s + p.amount, 0));
+    const unclaimedUnits = unclaimed.reduce((s, p) => s + p.amountUnits, 0);   // 장부는 최소단위 정수 (WLD 0.0001)
+    expect(carry.WLD).to.equal(st.byCoin.WLD.units.carryOut + unclaimedUnits);
     expect(await vault.reserved(WLD.target)).to.equal(0);
-    expect(await vault.unreserved(WLD.target)).to.equal(BigInt(unclaimed.reduce((s, p) => s + p.amount, 0)) * E18, '미청구분이 금고에 여유분으로 남아 다음 회차 재원이 된다');
+    expect(await vault.unreserved(WLD.target)).to.equal(BigInt(unclaimedUnits) * (E18 / 10000n), '미청구분이 금고에 여유분으로 남아 다음 회차 재원이 된다');
     expect((await verifyAuditChain(ctx)).ok).to.equal(true);
   });
 });

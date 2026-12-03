@@ -35,7 +35,14 @@ function splitUnits(atomic, decimals) {
   if (t > 1000000000n) throw new Error('비정상적으로 큰 금액');
   return { tickets: Number(t), remainderAtomic: (a % unit).toString() };
 }
-function toAtomic(units, decimals) { return (BigInt(units) * 10n ** BigInt(decimals)).toString(); }
+/** 코인 수량(정수 또는 소수 문자열, 예: 2 · "0.525") → 체인 최소단위 문자열. 정확한 정수 연산, 반올림 없음. */
+function toAtomic(amount, decimals) {
+  const m = /^(\d+)(?:\.(\d+))?$/.exec(String(amount).trim());
+  if (!m) throw new Error('수량 형식 오류: ' + amount);
+  const fp = (m[2] || '').replace(/0+$/, '');
+  if (fp.length > decimals) throw new Error('토큰 자릿수(' + decimals + ')보다 정밀한 수량: ' + amount);
+  return (BigInt(m[1]) * 10n ** BigInt(decimals) + BigInt((fp || '0').padEnd(decimals, '0'))).toString();
+}
 
 /** 시리얼 — HMAC으로 결정적 생성(재시도해도 같은 값), 솔트 없이는 추측 불가. 혼동 문자(I L O U) 제외. */
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

@@ -6344,6 +6344,10 @@ function saveDrawHistory(list){
              당첨자 없는 등수의 재원은 이월(carryover)
 ══════════════════════════════════════ */
 var COIN_LIST = ['WLD','XRP','USDT'];
+/* 결정 ② 소수점 지급(2026-12-03): 서버 엔진과 같은 규칙. WLD·XRP 소수 4자리, USDT 2자리, 최소단위 정수로 계산 */
+var CL_DEC = { WLD: 4, XRP: 4, USDT: 2 };
+function clFmtUnits(u, coin){ var d = CL_DEC[coin], b = Math.pow(10, d), ip = Math.floor(u / b), fp = String(u % b);
+  while (fp.length < d) fp = '0' + fp; fp = fp.replace(/0+$/, ''); return ip + (fp ? '.' + fp : ''); }
 function settleRound(round, winNums, bonusNum){
   var all  = loadSerials().filter(function(e){ return e.depositConfirmed; });
   var pool = all.filter(function(e){ return !e.round || parseInt(e.round,10) === round; });
@@ -6359,10 +6363,10 @@ function settleRound(round, winNums, bonusNum){
 
   COIN_LIST.forEach(function(coin){
     var list = src.filter(function(e){ return (e.coinType||'WLD') === coin; });
-    var n = list.length;
-    var fund = Math.floor(n * 0.5);          /* 당첨 재원 */
-    var oper = n - fund;                     /* 운영 재원 */
-    var alloc = { 1: Math.floor(fund*0.70), 2: Math.floor(fund*0.20), 3: Math.floor(fund*0.07), 4: 0 };
+    var n = list.length, unit = Math.pow(10, CL_DEC[coin]);   /* 모든 금액은 최소단위 정수 */
+    var fund = Math.floor(n * unit * 50 / 100);   /* 당첨 재원 */
+    var oper = n * unit - fund;                   /* 운영 재원 */
+    var alloc = { 1: Math.floor(fund*70/100), 2: Math.floor(fund*20/100), 3: Math.floor(fund*7/100), 4: 0 };
 
     var ranks = {1:[],2:[],3:[],4:[]};
     list.forEach(function(e){
@@ -6377,7 +6381,7 @@ function settleRound(round, winNums, bonusNum){
       if (rk) ranks[rk].push(e);
     });
 
-    alloc[4] = ranks[4].length * 2;           /* 4등: 1인 2장 정액 */
+    alloc[4] = ranks[4].length * 2 * unit;    /* 4등: 1인 2개 정액 */
     var payPer = {}, carry = 0;
     [1,2,3].forEach(function(rk){
       var cnt = ranks[rk].length;
@@ -6385,20 +6389,21 @@ function settleRound(round, winNums, bonusNum){
       payPer[rk] = Math.floor(alloc[rk] / cnt);
       carry += alloc[rk] - payPer[rk]*cnt;    /* 나눗셈 잔여도 이월 */
     });
-    payPer[4] = ranks[4].length ? 2 : 0;
+    payPer[4] = ranks[4].length ? 2 * unit : 0;
     var used = [1,2,3,4].reduce(function(s,rk){ return s + payPer[rk]*ranks[rk].length; }, 0);
 
+    var F = function(u){ return clFmtUnits(u, coin); };
     result.byCoin[coin] = {
-      entries:n, fund:fund, operating:oper, alloc:alloc,
+      entries:n, fund:F(fund), operating:F(oper), alloc:{1:F(alloc[1]),2:F(alloc[2]),3:F(alloc[3]),4:F(alloc[4])},
       rankCount:{1:ranks[1].length,2:ranks[2].length,3:ranks[3].length,4:ranks[4].length},
-      payPer:payPer, paidTotal:used, carryover:Math.max(0, fund-used),
+      payPer:{1:F(payPer[1]),2:F(payPer[2]),3:F(payPer[3]),4:F(payPer[4])}, paidTotal:F(used), carryover:F(Math.max(0, fund-used)),
       winners:ranks[1].length+ranks[2].length+ranks[3].length+ranks[4].length
     };
 
     [1,2,3,4].forEach(function(rk){
       ranks[rk].forEach(function(e){
         result.winners.push({
-          entry:e, rank:rk, coin:coin, amount:payPer[rk],
+          entry:e, rank:rk, coin:coin, amount:F(payPer[rk]),
           serial:e.serial||'', owner:e.owner||'', phone:e.phone||''
         });
       });

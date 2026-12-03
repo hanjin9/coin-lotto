@@ -6,6 +6,7 @@
  * 이중 지급 방지: 금고로 넘긴 건은 channel이 'manual'이 아니게 되어 수동 청구·승인·확정이 전부 막힌다.
  * 상태의 원천: 금고 건의 지급완료·만료는 온체인 이벤트(Claimed·Released)로만 기록한다.
  */
+const E = require('./engine');
 const { StandardMerkleTree } = require('@openzeppelin/merkle-tree');
 const { Interface, id: keccakId } = require('ethers');
 const { normEvm, toAtomic, safeKey } = require('./util');
@@ -193,7 +194,7 @@ async function syncVault(ctx) {
           if (!res.committed) continue;
           const p = res.snapshot.val(), up = {};
           up['cl/payoutPublic/' + p.serial + '/status'] = 'expired';
-          up['cl/' + (cfg.expiredPolicy === 'carry' ? 'carryLedger' : 'treasuryLedger') + '/' + coin + '/expire_' + id] = p.amount;
+          up['cl/' + (cfg.expiredPolicy === 'carry' ? 'carryLedger' : 'treasuryLedger') + '/' + coin + '/expire_' + id] = (p.amountUnits != null ? p.amountUnits : E.parseUnits(p.amount, coin));   // 장부는 최소단위 정수
           await db.ref().update(up); out.expired++;
         }
       }

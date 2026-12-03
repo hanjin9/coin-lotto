@@ -69,7 +69,7 @@ async function overview(ctx, actor) {
       approved: await count('cl/payouts', 'status', 'approved')
     },
     saleRoundEntries: (await db.ref('cl/public/roundStats/' + rs.saleRound).get()).val() || {},
-    carry: await carryBalances(ctx),
+    carry: (c => { const o = {}; E.COINS.forEach(k => { o[k] = E.fmtUnits(c[k] || 0, k); }); return o; })(await carryBalances(ctx)),   // 장부는 최소단위 → 화면엔 코인 수
     lastDraw: lastFull ? { round: lastFull.round, nums: lastFull.nums, bonus: lastFull.bonus, state: lastFull.state, winnerCount: lastFull.winnerCount, totalEntries: lastFull.totalEntries, byCoin: lastFull.byCoin, official: lastFull.official || null } : null,
     awaitingDraw: pending && pending.state !== 'settled' ? { round: pending.round, state: pending.state, committed: !!pending.commit, conflict: !!pending.conflict, officialMismatch: !!pending.officialMismatch } : null,
     config: { drawQuorum: ctx.cfg.drawQuorum, claimDays: ctx.cfg.claimDays, officialCheck: ctx.cfg.officialCheck, expiredPolicy: ctx.cfg.expiredPolicy,

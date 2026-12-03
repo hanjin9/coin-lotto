@@ -11,6 +11,7 @@
  *   · 지급 확정은 체인에서 '운영지갑 → 청구 주소, 해당 토큰, 해당 수량 이상' 전송이
  *     실제로 확인되어야만 기록된다. 한 번 쓴 전송은 다른 지급에 다시 쓸 수 없다.
  */
+const E = require('./engine');
 const { verifyMessage } = require('ethers');
 const { normEvm, normXrp, normSerial, toAtomic, safeKey } = require('./util');
 const { TRANSFER_TOPIC, topicToAddr } = require('./chain');
@@ -46,6 +47,9 @@ async function payoutIdBySerial(ctx, serialIn) {
   return { serial, entryId, entry: e, payoutId: e.round + '_' + entryId };
 }
 async function setPublic(ctx, p, status) { await ctx.db.ref('cl/payoutPublic/' + p.serial + '/status').set(status); }
+
+/** 지급 건의 최소단위 정수 (amountUnits 가 없는 옛 기록은 amount 에서 환산) */
+function payoutUnits(p) { return p.amountUnits != null ? p.amountUnits : E.parseUnits(p.amount, p.coin); }
 
 /** 상태 전이 — 기대 상태일 때만 바꾼다. 실패하면 사유를 돌려준다. */
 async function transition(ctx, id, from, patchFn) {
@@ -223,8 +227,9 @@ async function expireClaims(ctx) {
     const t = await transition(ctx, id, 'won', (cur) => (cur.deadline < now && cur.channel === 'manual') ? { status: 'expired', expiredAt: now } : 'not-due');
     if (!t.ok) continue;
     const up = {}; up['cl/payoutPublic/' + t.payout.serial + '/status'] = 'expired';
-    if (ctx.cfg.expiredPolicy === 'carry') up['cl/carryLedger/' + t.payout.coin + '/expire_' + id] = t.payout.amount;
-    else up['cl/treasuryLedger/' + t.payout.coin + '/expire_' + id] = t.payout.amount;
+    const u = payoutUnits(t.payout);   // 장부는 최소단위 정수
+    if (ctx.cfg.expiredPolicy === 'carry') up['cl/carryLedger/' + t.payout.coin + '/expire_' + id] = u;
+    else up['cl/treasuryLedger/' + t.payout.coin + '/expire_' + id] = u;
     await db.ref().update(up);
     done.push({ id, coin: t.payout.coin, amount: t.payout.amount });
   }

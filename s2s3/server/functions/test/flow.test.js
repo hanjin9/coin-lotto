@@ -82,21 +82,22 @@ test('전체 흐름 — 입금 → 응모 → 확정 → 2인 번호 제출 → 
   const s3 = await DR.submitDrawNumbers(ctx, ADMINS.owner, { round: 1253, nums: WIN, bonus: BONUS });
   assert.equal(s3.finalized, true); assert.equal(s3.winnerCount, 6);
 
-  // WLD 44장: 재원 22 → 1등 15, 2등 4, 3등 1, 준비금 2 → 4등 2
+  // 소수점 지급(결정 ②, WLD·XRP 소수 4자리 · USDT 2자리) — 손계산 값
+  // WLD 44장: 재원 22 → 1등 15.4, 2등 4.4, 3등 1.54, 준비금 0.66 + 운영분 보전 1.34 → 4등 2
   const w = s3.byCoin.WLD;
   assert.deepEqual(w.rankCount, { 1: 1, 2: 1, 3: 1, 4: 1 });
-  assert.deepEqual(w.payPer, { 1: 15, 2: 4, 3: 1, 4: 2 });
-  assert.equal(w.paidTotal, 22); assert.equal(w.subsidy, 0); assert.equal(w.carryOut, 0);
-  // XRP 10장: 재원 5 → 1등 3, 나머지 이월
-  assert.equal(s3.byCoin.XRP.payPer[1], 3); assert.equal(s3.byCoin.XRP.carryOut, 2);
-  // USDT 6장: 재원 3 → 4등 2개. 준비금 1 + 운영분 보전 1
-  assert.equal(s3.byCoin.USDT.payPer[4], 2); assert.equal(s3.byCoin.USDT.subsidy, 1); assert.equal(s3.byCoin.USDT.carryOut, 2);
-  for (const c of E.COINS) assert.equal(s3.byCoin[c].entries + s3.byCoin[c].carryIn, s3.byCoin[c].paidTotal + s3.byCoin[c].carryOut + s3.byCoin[c].operatingNet, c + ' 보존');
+  assert.deepEqual(w.payPer, { 1: '15.4', 2: '4.4', 3: '1.54', 4: '2' });
+  assert.equal(w.paidTotal, '23.34'); assert.equal(w.subsidy, '1.34'); assert.equal(w.carryOut, '0');
+  // XRP 10장: 재원 5 → 1등 3.5, 2등·3등·준비금 1.5 이월
+  assert.equal(s3.byCoin.XRP.payPer[1], '3.5'); assert.equal(s3.byCoin.XRP.carryOut, '1.5');
+  // USDT 6장: 재원 3 → 4등 2개(준비금 0.09 + 운영분 보전 1.91), 1~3등 몫 2.91 이월
+  assert.equal(s3.byCoin.USDT.payPer[4], '2'); assert.equal(s3.byCoin.USDT.subsidy, '1.91'); assert.equal(s3.byCoin.USDT.carryOut, '2.91');
+  for (const c of E.COINS) { const u = s3.byCoin[c].units; assert.equal(u.entries + u.carryIn, u.paidTotal + u.carryOut + u.operatingNet, c + ' 보존(최소단위)'); }
 
   const ps = payoutsOf(ctx);
   assert.equal(ps.length, 6); assert.ok(ps.every(p => p.status === 'won' && p.deadline === s3.claimDeadline));
   assert.equal(s3.claimDeadline, kst(2026, 12, 5, 20, 36) + 90 * 86400000);
-  assert.deepEqual(await DR.carryBalances(ctx), { WLD: 0, XRP: 2, USDT: 2 });
+  assert.deepEqual(await DR.carryBalances(ctx), { WLD: 0, XRP: 15000, USDT: 291 }, '이월 장부는 최소단위 (XRP 1.5 · USDT 2.91)');
   await rejects(DR.submitDrawNumbers(ctx, ADMINS.owner, { round: 1253, nums: LOSE, bonus: 9 }), /이미 확정/);
   assert.equal((await verifyAuditChain(ctx)).ok, true);
 });
@@ -168,14 +169,14 @@ test('지급 — 청구 → 승인 → 온체인 검증 후 확정', async () =>
   const to = first.payoutAddress;
   await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: 'abc' }), /해시 형식/);
   await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: hash64(0xdead) }), /찾을 수 없습니다/);
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15, failed: true }) }), /실패한 트랜잭션/);
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15, block: ctx.chain.latest - 2 }) }), /확인 수/);
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 14.99 }) }), /해당 지급이 없습니다/, '수량 부족');
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to: '0x3333333333333333333333333333333333333333', units: 15 }) }), /해당 지급이 없습니다/, '다른 수신자');
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'USDT', to, units: 15 }) }), /해당 지급이 없습니다/, '다른 토큰');
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15, from: '0x4444444444444444444444444444444444444444' }) }), /해당 지급이 없습니다/, '운영지갑이 아닌 발신');
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15, tokenAddress: '0x9999999999999999999999999999999999999999' }) }), /해당 지급이 없습니다/, '가짜 토큰');
-  const good = evmReceipt(ctx, { coin: 'WLD', to, units: 15 });
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15.4, failed: true }) }), /실패한 트랜잭션/);
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15.4, block: ctx.chain.latest - 2 }) }), /확인 수/);
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15.3999 }) }), /해당 지급이 없습니다/, '수량 부족');
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to: '0x3333333333333333333333333333333333333333', units: 15.4 }) }), /해당 지급이 없습니다/, '다른 수신자');
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'USDT', to, units: 15.4 }) }), /해당 지급이 없습니다/, '다른 토큰');
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15.4, from: '0x4444444444444444444444444444444444444444' }) }), /해당 지급이 없습니다/, '운영지갑이 아닌 발신');
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: evmReceipt(ctx, { coin: 'WLD', to, units: 15.4, tokenAddress: '0x9999999999999999999999999999999999999999' }) }), /해당 지급이 없습니다/, '가짜 토큰');
+  const good = evmReceipt(ctx, { coin: 'WLD', to, units: 15.4 });
   const paid = await P.finalizePayout(ctx, ADMINS.owner, { payoutId: first.id, txHash: good });
   assert.equal(paid.status, 'paid'); assert.equal(paid.txHash, good);
   assert.equal(ctx.db.dump('cl/payoutPublic/' + first.serial).status, 'paid');
@@ -192,8 +193,8 @@ test('지급 — 한 트랜잭션으로 여러 명에게 보낸 경우 로그별
   const two = payoutsOf(ctx).filter(p => p.coin === 'WLD' && (p.rank === 2 || p.rank === 3));
   const batch = evmReceipt(ctx, { coin: 'WLD', transfers: two.map(p => ({ to: p.payoutAddress, units: p.amount })) });
   for (const p of two) { await P.claimPayout(ctx, 'u1', { serial: p.serial }); await P.approvePayout(ctx, ADMINS.exec, { payoutId: p.id }); }
-  // 두 건 모두 같은 주소(u1), 금액은 4와 1. 작은 지급을 먼저 확정해도 금액이 맞는 로그를 골라 쓰므로 둘 다 같은 트랜잭션으로 확정된다
-  const small = two.find(p => p.amount === 1), big = two.find(p => p.amount === 4);
+  // 두 건 모두 같은 주소(u1), 금액은 4.4와 1.54. 작은 지급을 먼저 확정해도 금액이 맞는 로그를 골라 쓰므로 둘 다 같은 트랜잭션으로 확정된다
+  const small = two.find(p => p.amount === '1.54'), big = two.find(p => p.amount === '4.4');
   await P.finalizePayout(ctx, ADMINS.owner, { payoutId: small.id, txHash: batch });
   await P.finalizePayout(ctx, ADMINS.owner, { payoutId: big.id, txHash: batch });
   assert.notEqual(ctx.db.dump('cl/payouts/' + small.id).txKey, ctx.db.dump('cl/payouts/' + big.id).txKey, '서로 다른 로그를 증빙으로 사용');
@@ -205,7 +206,7 @@ test('지급 — 2인 규칙: 승인자는 확정할 수 없다 / 대리 접수�
   const p = payoutsOf(ctx).find(x => x.coin === 'WLD' && x.rank === 2);
   await P.claimPayout(ctx, 'u1', { serial: p.serial });
   await P.approvePayout(ctx, ADMINS.owner, { payoutId: p.id });
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: evmReceipt(ctx, { coin: 'WLD', to: p.payoutAddress, units: 4 }) }), /2인 규칙/);
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: evmReceipt(ctx, { coin: 'WLD', to: p.payoutAddress, units: 4.4 }) }), /2인 규칙/);
   // 반려 → 당첨확정으로 복귀 → 대리 접수
   await rejects(P.rejectClaim(ctx, ADMINS.exec, { payoutId: p.id, reason: 'x' }), /사유/);
   await P.rejectClaim(ctx, ADMINS.exec, { payoutId: p.id, reason: '주소 오기재 확인' });
@@ -214,7 +215,7 @@ test('지급 — 2인 규칙: 승인자는 확정할 수 없다 / 대리 접수�
   await P.registerClaim(ctx, ADMINS.exec, { payoutId: p.id, address: p.payoutAddress, memo: '전화로 시리얼·지갑 확인' });
   await rejects(P.approvePayout(ctx, ADMINS.exec, { payoutId: p.id }), /본인이 접수한 청구/);
   await P.approvePayout(ctx, ADMINS.exec2, { payoutId: p.id });
-  const done = await P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: evmReceipt(ctx, { coin: 'WLD', to: p.payoutAddress, units: 4 }) });
+  const done = await P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: evmReceipt(ctx, { coin: 'WLD', to: p.payoutAddress, units: 4.4 }) });
   assert.equal(done.status, 'paid');
 });
 
@@ -227,11 +228,11 @@ test('지급 — XRP: 주소 필수, 태그·전달액·발신 지갑 검증', a
   const dest = 'rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe';
   await P.claimPayout(ctx, 'u2', { serial: p.serial, address: dest, tag: 777 });
   await P.approvePayout(ctx, ADMINS.exec, { payoutId: p.id });
-  const mk = (o) => xrpEntry(ctx, Object.assign({ from: ctx.cfg.treasuryXrp, to: dest, xrp: 3, tag: 777 }, o)).tx.hash;
+  const mk = (o) => xrpEntry(ctx, Object.assign({ from: ctx.cfg.treasuryXrp, to: dest, xrp: 3.5, tag: 777 }, o)).tx.hash;
   await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: '00'.repeat(32) }), /찾을 수 없습니다/);
   await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: mk({ from: 'rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH' }) }), /운영 지갑에서 보낸/);
   await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: mk({ tag: 778 }) }), /태그/);
-  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: mk({ amountField: '3000000', delivered: '2999999' }) }), /전달된 XRP/);
+  await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: mk({ amountField: '3500000', delivered: '3499999' }) }), /전달된 XRP/);
   await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: mk({ validated: false }) }), /검증되지 않은/);
   await rejects(P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: mk({ result: 'tecUNFUNDED_PAYMENT' }) }), /성공한 결제/);
   const ok = await P.finalizePayout(ctx, ADMINS.owner, { payoutId: p.id, txHash: mk({}).toLowerCase() });
@@ -260,7 +261,7 @@ test('기한 만료 → 이월 → 다음 회차 재원에 합산', async () => 
   assert.equal(ctx.db.dump('cl/payouts/' + wldFirst.id).status, 'claimed', '기한 내 청구한 건은 만료되지 않는다');
   const second = payoutsOf(ctx).find(p => p.coin === 'WLD' && p.rank === 2);
   await rejects(P.claimPayout(ctx, 'u1', { serial: second.serial }), /기한만료/);
-  assert.deepEqual(await DR.carryBalances(ctx), { WLD: 4 + 1 + 2, XRP: 2 + 3, USDT: 2 + 2 }, '만료분이 이월 장부에 더해진다');
+  assert.deepEqual(await DR.carryBalances(ctx), { WLD: 44000 + 15400 + 20000, XRP: 15000 + 35000, USDT: 291 + 200 }, '만료분이 이월 장부에 더해진다(최소단위: WLD 7.94 · XRP 5 · USDT 4.91)');
   assert.equal((await P.expireClaims(ctx)).expired, 0, '두 번 돌려도 이중 이월 없음');
   const chk = await P.checkWin(ctx, { serial: second.serial });
   assert.equal(chk.status, 'expired'); assert.equal(chk.daysLeft, 0);
@@ -285,7 +286,7 @@ test('정산 도중 중단 → 재개해도 결과 동일, 진행된 지급 건 
   const after = ctx.db.dump('cl/payouts');
   assert.equal(after[one.id].status, 'claimed', '이미 청구된 건은 되돌아가지 않는다');
   assert.deepEqual(after[lost.id], before[lost.id], '유실 건은 같은 내용·같은 기한으로 복구');
-  assert.deepEqual(await DR.carryBalances(ctx), { WLD: 0, XRP: 2, USDT: 2 }, '이월이 두 번 더해지지 않는다');
+  assert.deepEqual(await DR.carryBalances(ctx), { WLD: 0, XRP: 15000, USDT: 291 }, '이월이 두 번 더해지지 않는다');
 });
 
 test('당첨 조회 — 통지가 없으므로 시리얼만으로 확인', async () => {
@@ -295,7 +296,7 @@ test('당첨 조회 — 통지가 없으므로 시리얼만으로 확인', async
   assert.equal(c.entered, true); assert.equal(c.drawn, false); assert.equal(c.won, false, '추첨 전');
   await settleAll(ctx);
   c = await P.checkWin(ctx, { serial: win.serial.toLowerCase() });
-  assert.equal(c.won, true); assert.equal(c.rank, 1); assert.equal(c.amount, 15); assert.equal(c.daysLeft, 90);
+  assert.equal(c.won, true); assert.equal(c.rank, 1); assert.equal(c.amount, '15.4'); assert.equal(c.daysLeft, 90);
   c = await P.checkWin(ctx, { serial: lose.serial });
   assert.equal(c.drawn, true); assert.equal(c.won, false);
   assert.deepEqual(await P.checkWin(ctx, { serial: 'W-ZZZZ-ZZZZ-ZZZZ' }), { found: false });

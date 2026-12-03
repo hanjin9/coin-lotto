@@ -3,7 +3,11 @@
  * COIN LOTTO 정산 엔진 — 순수 함수 (외부 의존성 없음)
  * ------------------------------------------------------------------
  * 서버(Cloud Functions) · 클라이언트(index.html) · 테스트가 동일한 코드를 공유한다.
- * 모든 수량은 "코인 개수(=응모권 장수)" 정수 단위. 온체인 최소단위 변환은 호출측 책임.
+ * 응모는 코인 1개 = 1장. 정산은 코인별 "지급 최소단위"(DEC) 정수로 계산한다 (2026-12-03 한진 결정 ② 소수점 지급).
+ *   WLD·XRP = 소수 4자리(0.0001), USDT = 소수 2자리(0.01). 최소단위 미만 잔여는 전부 이월.
+ *   → 응모가 적은 회차에도 1등이 0개가 되지 않는다(1장이라도 있으면 재원 0.5개).
+ *   정수 계산을 유지하므로 부동소수 오차가 없고 보존 법칙도 그대로다.
+ *   settleCoin 의 unit 기본값 1 = 예전 '코인 1개 단위' 동작(시험·호환용).
  *
  * 배당 정책 (코인별 완전 독립):
  *   재원(fund0)   = floor(확인 응모 n / 2)            … 응모의 50%
@@ -20,6 +24,30 @@
  */
 
 var COINS = ['WLD', 'XRP', 'USDT'];
+var DEC = Object.freeze({ WLD: 4, XRP: 4, USDT: 2 });
+function unitOf(coin) { var d = DEC[coin]; if (d == null) throw new Error('알 수 없는 코인: ' + coin); return Math.pow(10, d); }
+/** 최소단위 정수 → 코인 문자열 ("0.525", "12", "0.01"). 끝의 0은 지운다. */
+function fmtUnits(units, coin) {
+  if (!isInt(units)) throw new Error('최소단위는 정수여야 합니다');
+  var d = DEC[coin], neg = units < 0, u = Math.abs(units), base = Math.pow(10, d);
+  var ip = Math.floor(u / base), fp = String(u % base);
+  while (fp.length < d) fp = '0' + fp;
+  fp = fp.replace(/0+$/, '');
+  return (neg ? '-' : '') + ip + (fp ? '.' + fp : '');
+}
+/** 코인 문자열/숫자 → 최소단위 정수. 자릿수 초과·형식 오류는 Error. */
+function parseUnits(amount, coin) {
+  var d = DEC[coin]; if (d == null) throw new Error('알 수 없는 코인: ' + coin);
+  var m = /^(\d+)(?:\.(\d+))?$/.exec(String(amount).trim());
+  if (!m) throw new Error('수량 형식 오류: ' + amount);
+  var fp = (m[2] || '').replace(/0+$/, '');
+  if (fp.length > d) throw new Error(coin + ' 수량은 소수 ' + d + '자리까지입니다: ' + amount);
+  while (fp.length < d) fp += '0';
+  var v = Number(m[1]) * Math.pow(10, d) + Number(fp || 0);
+  if (!Number.isSafeInteger(v)) throw new Error('수량이 너무 큽니다: ' + amount);
+  return v;
+}
+
 var POLICY = Object.freeze({
   fundPercent: 50,
   share: Object.freeze({ 1: 70, 2: 20, 3: 7 }),
@@ -78,14 +106,16 @@ function rankOf(ticketNums, winNums, bonus) {
  * @param {Array<{id:string, nums:number[]}>} tickets  해당 코인의 확정 응모 전부
  * @param {number[]} winNums  정규화된 당첨번호
  * @param {number} bonus
- * @param {number} carryIn   직전 회차에서 넘어온 이월(정수, ≥0)
+ * @param {number} carryIn   직전 회차에서 넘어온 이월(최소단위 정수, ≥0)
+ * @param {number} [unit=1]  코인 1개의 최소단위 수 (WLD 10000 · USDT 100). 모든 금액 결과가 이 단위.
  */
-function settleCoin(tickets, winNums, bonus, carryIn) {
-  carryIn = carryIn || 0;
+function settleCoin(tickets, winNums, bonus, carryIn, unit) {
+  carryIn = carryIn || 0; unit = unit || 1;
   if (!isInt(carryIn) || carryIn < 0) throw new Error('carryIn은 0 이상의 정수여야 합니다');
-  var n = tickets.length;
-  var fund0 = Math.floor(n * POLICY.fundPercent / 100);
-  var operating0 = n - fund0;
+  if (!isInt(unit) || unit < 1) throw new Error('unit은 1 이상의 정수여야 합니다');
+  var n = tickets.length, total = n * unit;
+  var fund0 = Math.floor(total * POLICY.fundPercent / 100);
+  var operating0 = total - fund0;
   var pool = fund0 + carryIn;
 
   var alloc = {
@@ -116,10 +146,11 @@ function settleCoin(tickets, winNums, bonus, carryIn) {
   // 4등 정액 충당 순서: ① 준비금 → ② 운영분 보전 → ③ 당회 미배정분(이월 예정) → ④ 그래도 모자라면 감액
   var c4 = byRank[4].length, subsidy = 0, fromReserve = 0, fromCarry = 0;
   if (c4) {
-    var need4 = POLICY.rank4Fixed * c4;
+    var fixed4 = POLICY.rank4Fixed * unit;
+    var need4 = fixed4 * c4;
     var budgetA = reserve4 + operating0;
-    if (need4 <= budgetA) payPer[4] = POLICY.rank4Fixed;
-    else payPer[4] = Math.min(POLICY.rank4Fixed, Math.floor((budgetA + carry) / c4));
+    if (need4 <= budgetA) payPer[4] = fixed4;
+    else payPer[4] = Math.min(fixed4, Math.floor((budgetA + carry) / c4));
     paid[4] = payPer[4] * c4;
     fromReserve = Math.min(paid[4], reserve4);
     var rem = paid[4] - fromReserve;
@@ -135,12 +166,12 @@ function settleCoin(tickets, winNums, bonus, carryIn) {
 
   var paidTotal = paid[1] + paid[2] + paid[3] + paid[4];
   return {
-    entries: n, fund0: fund0, carryIn: carryIn, pool: pool,
+    entries: n, unit: unit, units: total, fund0: fund0, carryIn: carryIn, pool: pool,
     operating0: operating0, subsidy: subsidy, operatingNet: operating0 - subsidy,
     alloc: alloc, reserve4: reserve4,
     rankCount: { 1: byRank[1].length, 2: byRank[2].length, 3: byRank[3].length, 4: c4 },
     payPer: payPer, paid: paid, paidTotal: paidTotal,
-    rank4Reduced: c4 > 0 && payPer[4] < POLICY.rank4Fixed,
+    rank4Reduced: c4 > 0 && payPer[4] < POLICY.rank4Fixed * unit,
     carryOut: carry,
     winners: winners
   };
@@ -150,7 +181,8 @@ function settleCoin(tickets, winNums, bonus, carryIn) {
  * 회차 전체 정산 (코인별 독립).
  * @param {{round:number, nums:number[], bonus:number,
  *          tickets:Array<{id:string, coin:string, nums:number[]}>,
- *          carryIn?:Object<string,number>}} input
+ *          carryIn?:Object<string,number>}} input   carryIn 은 코인별 최소단위 정수
+ * 결과 금액은 전부 최소단위 정수. 당첨 건에는 amountUnits(정수)와 amount(코인 문자열)를 함께 준다.
  */
 function settleRound(input) {
   var d = validateDraw(input.nums, input.bonus);
@@ -158,8 +190,8 @@ function settleRound(input) {
   var byCoin = {}, winners = [], total = 0;
   COINS.forEach(function (coin) {
     var list = input.tickets.filter(function (t) { return t.coin === coin; });
-    var r = settleCoin(list, d.nums, d.bonus, carryIn[coin] || 0);
-    r.winners.forEach(function (w) { winners.push({ id: w.id, coin: coin, rank: w.rank, amount: w.amount }); });
+    var r = settleCoin(list, d.nums, d.bonus, carryIn[coin] || 0, unitOf(coin));
+    r.winners.forEach(function (w) { winners.push({ id: w.id, coin: coin, rank: w.rank, amountUnits: w.amount, amount: fmtUnits(w.amount, coin) }); });
     delete r.winners;
     byCoin[coin] = r; total += list.length;
   });
@@ -171,7 +203,7 @@ function settleRound(input) {
 /** 보존 법칙 검사 — 위반 시 Error. 정산 직후 서버가 항상 호출한다. */
 function assertConservation(coinResult) {
   var c = coinResult;
-  var lhs = c.entries + c.carryIn;
+  var lhs = (c.units != null ? c.units : c.entries) + c.carryIn;
   var rhs = c.paidTotal + c.carryOut + c.operatingNet;
   if (lhs !== rhs) throw new Error('보존 법칙 위반: ' + lhs + ' ≠ ' + rhs);
   if (c.operatingNet < 0 || c.carryOut < 0 || c.subsidy < 0) throw new Error('음수 잔액 발생');
@@ -180,7 +212,7 @@ function assertConservation(coinResult) {
 }
 
 var api = {
-  COINS: COINS, POLICY: POLICY,
+  COINS: COINS, POLICY: POLICY, DEC: DEC, unitOf: unitOf, fmtUnits: fmtUnits, parseUnits: parseUnits,
   validateDraw: validateDraw, validateTicketNums: validateTicketNums,
   rankOf: rankOf, settleCoin: settleCoin, settleRound: settleRound,
   assertConservation: assertConservation
