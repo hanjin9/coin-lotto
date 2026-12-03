@@ -37,7 +37,7 @@ const USER = {
 const PUBLIC = {
   state: async (ctx) => ({ now: ctx.now(), round: R.roundState(ctx.now()), lastDraw: (await ctx.db.ref('cl/public/lastDraw').get()).val(),
     config: { treasuryEvm: ctx.cfg.treasuryEvm || '', treasuryXrp: ctx.cfg.treasuryXrp || '', vaultAddress: ctx.cfg.vaultAddress || '', claimDays: ctx.cfg.claimDays,
-              tokens: { WLD: ctx.cfg.tokens.WLD, USDT: ctx.cfg.tokens.USDT }, policy: { fundPercent: 50, share: { 1: 70, 2: 20, 3: 7 }, rank4Fixed: 2 } } }),
+              tokens: { WLD: ctx.cfg.tokens.WLD, USDT: ctx.cfg.tokens.USDT }, policy: { fundPercent: 50, share: { 1: 70, 2: 20, 3: 7 }, rank4Fixed: 2, decimals: { WLD: 4, XRP: 4, USDT: 2 } /* 결정 ② 소수점 지급 자릿수 */ } } }),
   checkWin: (ctx, a, d) => P.checkWin(ctx, d),
   claimMessage: async (ctx, a, d) => ({ message: P.claimMessage(String(d.serial || '').trim().toUpperCase(), String(d.address || '')) }),
   claimBySignature: (ctx, a, d) => P.claimBySignature(ctx, d)

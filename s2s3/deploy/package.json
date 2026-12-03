@@ -1,0 +1,9 @@
+{
+  "name": "coinlotto-deploy",
+  "private": true,
+  "type": "commonjs",
+  "description": "COIN LOTTO 원클릭 배포 도구 — 저장소 루트의 ESM 설정과 분리",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
