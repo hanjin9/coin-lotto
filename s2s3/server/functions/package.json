@@ -1,0 +1,19 @@
+{
+  "name": "coinlotto-functions",
+  "version": "1.0.0",
+  "description": "COIN LOTTO 서버 — 입금감지·응모·정산·지급·감사 (Firebase Cloud Functions 2nd gen)",
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "deploy": "firebase deploy --only functions,database",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "@openzeppelin/merkle-tree": "^1.0.7",
+    "ethers": "^6.13.4",
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.1.0"
+  },
+  "private": true
+}

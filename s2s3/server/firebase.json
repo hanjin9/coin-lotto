@@ -1,0 +1,7 @@
+{
+  "database": { "rules": "database.rules.json" },
+  "functions": [
+    { "source": "functions", "codebase": "default", "runtime": "nodejs20",
+      "ignore": ["node_modules", ".git", "test", "*.log", ".env.example"] }
+  ]
+}

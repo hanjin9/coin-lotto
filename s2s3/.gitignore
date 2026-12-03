@@ -1,0 +1,8 @@
+node_modules/
+.env
+.firebaserc
+contracts/artifacts/
+contracts/cache/
+contracts/deployments/
+client/test/.dist-*/
+*.log

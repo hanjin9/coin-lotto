@@ -1,0 +1,13 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "cl": {
+      "public": { ".read": true },
+      "draws": { ".read": true },
+      "entries": { ".indexOn": ["uid", "round", "status", "depositId"] },
+      "deposits": { ".indexOn": ["status"] },
+      "payouts": { ".indexOn": ["round", "status"] }
+    }
+  }
+}
