@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>COIN LOTTO — 인터넷 연결 필요</title>
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+  .w{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box;text-align:center}
+  img{width:112px;height:112px;border-radius:24px;margin-bottom:22px}
+  h1{font-size:20px;color:#ffd700;margin:0 0 10px}
+  p{font-size:14px;line-height:1.7;color:rgba(255,255,255,.75);margin:0 0 6px;max-width:340px}
+  button{margin-top:22px;padding:13px 28px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffd700,#ff9a00);color:#1a1406;font-weight:900;font-size:15px}
+</style>
+</head>
+<body>
+<div class="w">
+  <img src="./icons/icon-192.png" alt="">
+  <h1>인터넷 연결이 필요합니다</h1>
+  <p>COIN LOTTO는 응모·입금 확인·당첨 조회를 모두 서버에서 실시간으로 처리합니다.</p>
+  <p>정확하지 않은 예전 정보를 보여 주지 않도록, 연결이 끊긴 동안에는 화면을 열지 않습니다.</p>
+  <button onclick="location.reload()">다시 시도</button>
+</div>
+<script>window.addEventListener('online', function () { location.reload(); });</script>
+</body>
+</html>
