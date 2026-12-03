@@ -29,7 +29,7 @@ WLD·USDT(Optimism)와 XRP(XRPL)로 응모하고, 동행복권 6/45 당첨번호
 
 ```bash
 cd server/functions && npm install && npm test        # 서버 56건
-cd contracts && npm install && npx hardhat test       # 금고 18건 (서버↔컨트랙트 일치 검증 포함)
+cd contracts && npm install && npm test       # 금고 18건 (서버↔컨트랙트 일치 검증 포함)
 cd client && npm install && npm test                  # 화면 6건 (실제 화면 → 실제 서버 코드 전 과정)
 ```
 

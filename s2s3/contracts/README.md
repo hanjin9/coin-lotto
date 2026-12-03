@@ -35,7 +35,7 @@ Solidity 0.8.24 · OpenZeppelin 5.0.2 · Optimism. **외부 보안 감사 전입
 
 ```bash
 npm install
-npx hardhat test                 # 18건 통과 확인
+npm test                         # 18건 통과 확인 (저장소 루트의 hardhat 설정과 섞이지 않게 --config 고정)
 export DEPLOYER_KEY=0x…          # 가스비만 든 지갑
 export SIGNERS=0xA,0xB,0xC       # 서명자 (3명 권장)
 export QUORUM=2
