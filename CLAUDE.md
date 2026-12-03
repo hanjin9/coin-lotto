@@ -19,6 +19,15 @@ WLD·XRP·USDT 코인으로 응모하고, 한국 동행복권 로또 6/45(토요
 - React(`client/src`) + Express/tRPC(`server/`) + MySQL(`drizzle/`)은 Manus가 만든 뼈대다. `/`는 위 HTML을 iframe으로 띄울 뿐이고, 서버 모듈 대부분은 연결되지 않았다. 로그인은 Manus 전용 OAuth다.
 - `contracts/LottoDrawing.sol`은 배포된 적 없음(hardhat 미설치).
 
+## 2-1. 실서비스 패키지 `s2s3/` (2026-12-03 — 브랜치 `claude/s2s3-server-vault-20261203`)
+- 위 2장의 구조와 **별개의 독립 폴더**. 서버(Firebase Functions)·금고 컨트랙트·화면(PWA)·원클릭 배포 도구·문서 전부.
+- 빌드 기준 화면 = `s2s3/client/legacy/index.base.html`(12/03 보강판, 결정 ① 확정). `client/public/…Manus…html` 은 옛 서비스 파일.
+- 정산 = **소수점 지급**(결정 ②): WLD·XRP 소수 4자리, USDT 2자리, 나머지 이월. 엔진 `s2s3/server/functions/src/engine.js`.
+- 배포 = `s2s3/deploy/배포값.env` 채우고 `node s2s3/deploy/deploy.js` (`--dry-run` 먼저). 남은 것은 계정·카드·지갑 값뿐.
+- 시험 96건: `server/functions` 62 · `contracts` 18 · `client` 12 · `deploy` 4 — 각 폴더에서 `npm test`.
+- ⚠ 저장소 루트의 `package.json`(type: module)·`hardhat.config.ts` 가 하위 폴더 도구에 끼어든다 → `s2s3/contracts` 는 `--config` 고정, `s2s3/deploy` 는 자체 `package.json`(commonjs).
+- 최신 인계: `docs/S2S3_PWA_배포준비_완성_인계_20261203_162800_Claude_Han_Jin.md`
+
 ## 3. 명령
 - 설치 `pnpm install` · 타입체크 `pnpm check` · 테스트 `pnpm test` · 빌드 `pnpm build` · 실행 `node dist/index.js`(PORT=3000)
 - 2026-10-04 실측: build ✅ / test 13 통과·12 건너뜀(DB 필요) / check ❌ 8개(쓰이지 않는 로그인 폼이 없는 tRPC 프로시저 호출)
