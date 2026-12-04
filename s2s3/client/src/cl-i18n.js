@@ -76,12 +76,34 @@
     if (fallback && Object.prototype.hasOwnProperty.call(fallback, key)) return fallback[key];
     return null;
   }
-  /* 한 덩어리 번역: 통째로 → 안 되면 자리표시 사이의 한글 조각별로 */
-  function tr(text) {
+  /* 날짜·요일·시각은 사전이 아니라 그 언어의 표준 형식(Intl)으로 — '월'(월/월요일)·'일'(일/일요일) 같은 한 글자 조각의 뜻 혼동을 피한다 */
+  var WD = '일월화수목금토';
+  function intl(opts, y, m, d, h, mi) {
+    try { return new Intl.DateTimeFormat(lang, Object.assign({ timeZone: 'UTC' }, opts)).format(new Date(Date.UTC(y, m, d, h || 0, mi || 0))); }
+    catch (e) { return null; }
+  }
+  function wdName(ch, style) { return intl({ weekday: style }, 2026, 11, 6 + WD.indexOf(ch)) || ch; }   /* 2026-12-06 = 일요일 */
+  function localizeDates(t) {
+    var Y = 2026;
+    t = t.replace(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일(?:\s*\(?([일월화수목금토])(?:요일)?\)?)?/g, function (m, y, mo, d, w) {
+      return intl(w ? { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' } : { year: 'numeric', month: 'long', day: 'numeric' }, +y, +mo - 1, +d) || m; });
+    t = t.replace(/(\d{1,2})월\s*(\d{1,2})일(?:\s*\(?([일월화수목금토])(?:요일)?\)?)?/g, function (m, mo, d, w) {
+      return intl(w ? { month: 'long', day: 'numeric', weekday: 'short' } : { month: 'long', day: 'numeric' }, Y, +mo - 1, +d) || m; });
+    t = t.replace(/\(([일월화수목금토])\)/g, function (m, w) { return '(' + wdName(w, 'short') + ')'; });
+    t = t.replace(/([일월화수목금토])요일/g, function (m, w) { return wdName(w, 'long'); });
+    t = t.replace(/(오전|오후)\s*(\d{1,2})(?::(\d{2})|시(?:\s*(\d{1,2})분)?)/g, function (m, ap, h, mi, mi2) {
+      var hh = (+h % 12) + (ap === '오후' ? 12 : 0); return intl({ hour: 'numeric', minute: '2-digit' }, Y, 0, 1, hh, +(mi || mi2 || 0)) || m; });
+    t = t.replace(/(\d{1,2})시\s*(\d{1,2})분/g, function (m, h, mi) { return intl({ hour: 'numeric', minute: '2-digit' }, Y, 0, 1, +h, +mi) || m; });
+    return t;
+  }
+
+  /* 한 덩어리 번역: 통째로 → 날짜·시각 현지화 후 다시 → 자리표시 사이의 한글 조각별로 */
+  function tr(text, depth) {
     if (lang === 'ko' || !HANGUL.test(text)) return text;
     var lead = /^\s*/.exec(text)[0], trail = /\s*$/.exec(text)[0];
     var n = norm(text), hit = lookup(n.key);
     if (hit != null) return lead + fill(hit, n.vals) + trail;
+    if (!depth) { var ld = localizeDates(text); if (ld !== text) return tr(ld, 1); }
     var parts = n.key.split(/(\{\d+\})/), changed = false;
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
@@ -216,7 +238,7 @@
     });
   };
 
-  api.setLang = setLang; api.tr = tr; api.lang = function () { return lang; }; api.apply = applyAll;
+  api.setLang = setLang; api.tr = function (t) { return tr(t); }; api.localizeDates = localizeDates; api.lang = function () { return lang; }; api.apply = applyAll;
   root.CLI18N = api;
 
   /* 시작: 저장된 선택 → 폰 언어 → 한국어(한국어 폰) / 영어(그 밖) */

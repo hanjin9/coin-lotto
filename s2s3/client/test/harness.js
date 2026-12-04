@@ -74,7 +74,11 @@ async function loadPage(dir, file, opts) {
     beforeParse(win) {
       try { if (!opts.lang) win.localStorage.setItem('cl_lang', 'ko'); else win.localStorage.setItem('cl_lang', opts.lang); } catch (e) {}   /* 기존 시험은 한국어 화면 기준 */
       win.scrollTo = () => {}; win.matchMedia = win.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
-      win.fetch = () => Promise.reject(new Error('offline')); delete win.WebSocket;
+      win.fetch = (u) => {   /* 다국어 사전만 빌드 폴더에서 내준다. 그 밖은 오프라인 */
+        const m = /\/i18n\/([A-Za-z-]+)\.json/.exec(String(u)); const f = m && path.join(dir, 'i18n', m[1] + '.json');
+        if (f && fs.existsSync(f)) return Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(f, 'utf8')) });
+        return Promise.reject(new Error('offline'));
+      }; delete win.WebSocket;
       win.TextEncoder = TextEncoder; win.URL.createObjectURL = () => 'blob:x'; win.URL.revokeObjectURL = () => {};
       win.navigator.clipboard = { writeText: async (t) => { win.__clip = t; } };
       if (opts.world) win.firebase = fakeFirebase(opts.world);

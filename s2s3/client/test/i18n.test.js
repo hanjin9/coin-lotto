@@ -62,12 +62,13 @@ test('i18n — 영어로 바꾸면 화면·속성·제목이 번역되고, 한�
 test('i18n — 돈과 관련된 값은 절대 바뀌지 않는다 (주소·금액·시리얼·입력값·관리자 패널·translate=no)', async () => {
   const addr = '0x78191c911374CBa7C75B25A19A4e5C6b87F89ad9', xrp = 'rPT1Sjq2YGrBMTttX4GZHjKu9dyfzbpAYe';
   const b = boot(`<div id="w">${addr}</div><div id="x">${xrp}</div><div id="m">15.4 WLD</div><div id="s">CL-1253-AB12CD</div>
-    <input id="i" value="당첨금 청구"><div id="v-adm-panel"><b id="adm">당첨금 청구</b></div><div translate="no"><i id="tn">설정</i></div>`, { stored: 'en' });
+    <input id="i" value="당첨금 청구"><textarea id="ta">당첨금 청구</textarea><div id="v-adm-panel"><b id="adm">당첨금 청구</b></div><div translate="no"><i id="tn">설정</i></div>`, { stored: 'en' });
   await b.tick(); await b.tick();
   assert.equal(b.w.CLI18N.lang(), 'en');
   assert.equal($(b, '#w').textContent, addr); assert.equal($(b, '#x').textContent, xrp);
   assert.equal($(b, '#m').textContent, '15.4 WLD'); assert.equal($(b, '#s').textContent, 'CL-1253-AB12CD');
   assert.equal($(b, '#i').value, '당첨금 청구', '사용자가 입력한 값은 번역하지 않는다');
+  assert.equal($(b, '#ta').value, '당첨금 청구', '입력창(textarea) 내용도 번역하지 않는다');
   assert.equal($(b, '#adm').textContent, '당첨금 청구', '관리자 패널은 한국어 유지');
   assert.equal($(b, '#tn').textContent, '설정', 'translate=no 영역 제외');
 });
@@ -108,4 +109,16 @@ test('i18n — 국가 선택 격자: 국가를 누르면 그 나라 언어로, �
   assert.equal(b.w.CLI18N.lang(), 'ja'); assert.equal($(b, '#s').textContent, '設定');
   assert.equal(b.w.localStorage.getItem('cl_lang'), 'ja', '선택은 기억된다');
   assert.match($(b, '#langGrid .lang-btn.active').textContent, /日本語/);
+});
+
+test('i18n — 날짜·요일·시각은 언어 표준 형식으로 (사전의 한 글자 조각에 기대지 않음)', async () => {
+  const b = boot('<p id="a">2026년 12월 5일 토요일</p><p id="b">12/5(토) 20:45</p><p id="c">추첨 오후 8:45</p><p id="d">일</p>', { stored: 'en' });
+  await b.tick(); await b.tick();
+  assert.equal($(b, '#a').textContent, 'Saturday, December 5, 2026');
+  assert.equal($(b, '#b').textContent, '12/5(Sat) 20:45', 'CL.kst 형식의 요일');
+  assert.match($(b, '#c').textContent, /8:45\sPM$/, '오후 시각');
+  await b.w.CLI18N.setLang('ja');
+  assert.equal($(b, '#a').textContent, '2026年12月5日土曜日');
+  await b.w.CLI18N.setLang('ko');
+  assert.equal($(b, '#a').textContent, '2026년 12월 5일 토요일', '한국어로 돌아가면 원문');
 });
