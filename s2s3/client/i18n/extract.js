@@ -16,9 +16,10 @@ const I = require('../src/cl-i18n.js');
 
 const C = path.join(__dirname, '..'), SRV = path.join(C, '..', 'server', 'functions', 'src');
 const out = new Map();   // key → Set(출처)
+const IGNORE = new Set(['일월화수목금토', 'fetch 없음']);   /* 번역 층 내부 값(요일 순서표·개발용 오류) — 화면에 안 나옴 */
 function add(text, from) {
   String(text).split('\n').forEach(line => {
-    if (!I.HANGUL.test(line)) return;
+    if (!I.HANGUL.test(line) || IGNORE.has(line.trim())) return;
     const k = I.norm(line).key;
     if (!k || k.length > 400) return;
     if (!out.has(k)) out.set(k, new Set());

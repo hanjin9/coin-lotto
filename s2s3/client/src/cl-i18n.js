@@ -162,10 +162,25 @@
     doAttrs(rootNode);
     for (var n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
   }
+  /* 긴 언어에서 위쪽 탭 이름이 칸을 넘치면 맞을 때까지 글자를 줄인다 (한국어는 원래 디자인 그대로) */
+  function fitTabs() {
+    var els = doc.querySelectorAll('.top-tab .tab-txt');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      e.style.fontSize = ''; e.style.whiteSpace = ''; e.style.letterSpacing = '';
+      if (lang === 'ko') continue;
+      e.style.whiteSpace = 'nowrap';
+      var box = e.parentNode, avail = box.clientWidth - 8, size = parseFloat(root.getComputedStyle(e).fontSize) || 16;
+      if (!avail || avail <= 0) continue;
+      while (e.scrollWidth > avail && size > 9) { size -= 0.5; e.style.fontSize = size + 'px'; }
+      if (e.scrollWidth > avail) e.style.letterSpacing = '-0.5px';
+    }
+  }
   function applyAll() {
     busy = true;
     try {
       walk(doc.body);
+      try { fitTabs(); } catch (e) {}
       if (!api._title) api._title = doc.title;
       doc.title = lang === 'ko' ? api._title : tr(api._title);
       doc.documentElement.setAttribute('lang', lang);
@@ -250,4 +265,5 @@
   }
   if (first !== 'ko') { doc.documentElement.classList.add('cl-i18n-loading'); setTimeout(function () { doc.documentElement.classList.remove('cl-i18n-loading'); }, 2500); }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
+  root.addEventListener && root.addEventListener('resize', function () { try { fitTabs(); } catch (e) {} });
 })(typeof window !== 'undefined' ? window : this);

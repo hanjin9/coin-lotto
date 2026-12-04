@@ -2,7 +2,7 @@
  "_meta": {
   "lang": "pt",
   "name": "Português",
-  "source_count": 1189
+  "source_count": 1190
  },
  "strings": {
   "— {0} 장 더 선택하세요": "— Selecione mais {0}",
@@ -792,6 +792,7 @@
   "응모 방법": "Como apostar",
   "응모 방법 · 배분 구조 안내": "Como apostar · divisão",
   "응모 시 받은 시리얼 번호를 꼭 저장해 두시고,": "Guarde o nº de série recebido ao apostar,",
+  "응모 시 받은 시리얼 번호를 꼭 저장해 두시고, 추첨 후 직접 조회해 주세요. 기한 내 청구하지 않으면 지급되지 않습니다.": "Guarde o número de série recebido na aposta e confira você mesmo após o sorteio. Sem resgate no prazo, não há pagamento.",
   "응모 안내 및 정책 내용을 확인하였으며 동의합니다.": "Li e aceito o guia e a política.",
   "응모 완료": "Aposta concluída",
   "응모 완료 — 아직 추첨 전입니다.": "Aposta concluída — sorteio ainda não realizado.",

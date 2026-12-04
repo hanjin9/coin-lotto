@@ -2,7 +2,7 @@
  "_meta": {
   "lang": "es",
   "name": "Español",
-  "source_count": 1189
+  "source_count": 1190
  },
  "strings": {
   "— {0} 장 더 선택하세요": "— Seleccione {0} más",
@@ -792,6 +792,7 @@
   "응모 방법": "Cómo participar",
   "응모 방법 · 배분 구조 안내": "Cómo participar · reparto",
   "응모 시 받은 시리얼 번호를 꼭 저장해 두시고,": "Guarde el n.º de serie recibido al participar,",
+  "응모 시 받은 시리얼 번호를 꼭 저장해 두시고, 추첨 후 직접 조회해 주세요. 기한 내 청구하지 않으면 지급되지 않습니다.": "Guarde el número de serie que recibe al participar y consulte usted mismo los resultados tras el sorteo. Si no lo reclama dentro del plazo, no se pagará.",
   "응모 안내 및 정책 내용을 확인하였으며 동의합니다.": "He leído y acepto la guía y la política.",
   "응모 완료": "Participación completada",
   "응모 완료 — 아직 추첨 전입니다.": "Participación completada — sorteo pendiente.",
