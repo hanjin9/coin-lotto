@@ -172,6 +172,7 @@
   function store(code) { try { localStorage.setItem('cl_lang', code); localStorage.setItem('wld_lang', code); } catch (e) {} }
   function stored() { try { return localStorage.getItem('cl_lang'); } catch (e) { return null; } }
   function load(code) {
+    if (typeof root.fetch !== 'function') return Promise.reject(new Error('fetch 없음'));
     return root.fetch('./i18n/' + code + '.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { return j.strings || {}; });
   }

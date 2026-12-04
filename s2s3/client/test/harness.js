@@ -72,6 +72,7 @@ async function loadPage(dir, file, opts) {
   const dom = new JSDOM(fs.readFileSync(path.join(dir, file), 'utf8'), {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://coinlotto.test/' + file, virtualConsole: vc,
     beforeParse(win) {
+      try { if (!opts.lang) win.localStorage.setItem('cl_lang', 'ko'); else win.localStorage.setItem('cl_lang', opts.lang); } catch (e) {}   /* 기존 시험은 한국어 화면 기준 */
       win.scrollTo = () => {}; win.matchMedia = win.matchMedia || (() => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }));
       win.fetch = () => Promise.reject(new Error('offline')); delete win.WebSocket;
       win.TextEncoder = TextEncoder; win.URL.createObjectURL = () => 'blob:x'; win.URL.revokeObjectURL = () => {};

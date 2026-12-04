@@ -27,6 +27,7 @@ async function main() {
   const cfgTag = '<script>/* 화면 설정 — client/config.js 에서 생성됨. 직접 고치지 말고 config.js 를 고친 뒤 다시 빌드하세요 */\nwindow.CL_CONFIG = ' + JSON.stringify(cfg, null, 2) + ';</script>';
 
   const core = noCloseTag(read('src/cl-core.js'), 'cl-core.js'), user = noCloseTag(read('src/cl-user.js'), 'cl-user.js');
+  const i18n = noCloseTag(read('src/cl-i18n.js'), 'cl-i18n.js');   /* 다국어 층: 기존 화면 스크립트 뒤에 와야 언어 격자 함수를 대체한다 */
   const { minify } = require('terser');
   const qrSrc = fs.readFileSync(require.resolve('qrcode-generator/qrcode.js'), 'utf8');
   const qr = noCloseTag('/*! qrcode-generator 1.4.4 | (c) 2009 Kazuhiko Arase | MIT License | http://www.d-project.com/ */\n' + (await minify(qrSrc, { compress: true, mangle: true })).code, 'qrcode');
@@ -47,7 +48,7 @@ async function main() {
 
   // ── index.html ──
   let h = read('legacy/index.base.html');
-  h = once(h, '</head>', cfgTag + '\n' + pwaHead('user') + '\n</head>', '설정·PWA 블록 삽입');
+  h = once(h, '</head>', cfgTag + '\n' + pwaHead('user') + '\n<style>html.cl-i18n-loading body{visibility:hidden}</style>\n</head>', '설정·PWA·다국어 블록 삽입');
   h = once(h, 'try { initFirebase(); } catch(e) {}', 'try { if (!(window.CL_CONFIG && window.CL_CONFIG.serverMode)) initFirebase(); } catch(e) {}', '기기 단독 Firebase 자동 연결 차단');
   // 무인 자동 입금확정 제거 — 브라우저는 입금을 확인할 수 없으므로, 매일 19시에 대기 건을 '입금됨'으로 바꾸던 타이머를 뺀다.
   h = once(h, 'try { startDepositBatchScheduler(); } catch(e) {}', '/* 자동 입금확정 타이머 제거됨 (서버 모드에서는 서버가 온체인으로 확인) */', '자동 입금확정 타이머 제거');
@@ -59,7 +60,7 @@ async function main() {
   h = h.slice(0, s) + '<div id="depositQr" style="width:180px;height:180px;display:flex;align-items:center;justify-content:center"></div>' + h.slice(e + endMark.length);
   h = once(h, '<div style="margin-top:10px;font-size:13px;color:rgba(255,200,0,.75);font-weight:700">📱 MetaMask · 월드앱으로 스캔하여 송금</div>',
               '<div id="depositQrCap" style="margin-top:10px;font-size:13px;color:rgba(255,200,0,.75);font-weight:700">📱 MetaMask · 월드앱으로 스캔하여 송금</div>', 'QR 안내 문구');
-  const tail = `<script>${qr}</script>\n<script>\n${core}</script>\n<script>\n${user}</script>\n${pwaTail('user')}</body>`;
+  const tail = `<script>${qr}</script>\n<script>\n${core}</script>\n<script>\n${user}</script>\n<script>\n${i18n}</script>\n${pwaTail('user')}</body>`;
   const li = h.lastIndexOf('</body>'); if (li < 0) throw new Error('[빌드 실패] </body> 없음');
   h = h.slice(0, li) + tail + h.slice(li + 7);
 
@@ -72,6 +73,22 @@ async function main() {
 
   fs.mkdirSync(path.join(OUT, 'icons'), { recursive: true });
   fs.writeFileSync(path.join(OUT, 'index.html'), h); fs.writeFileSync(path.join(OUT, 'admin.html'), ad);
+
+  // ── 다국어 사전: 검증(check.js) 통과한 언어만 dist/i18n/ 으로 ──
+  fs.mkdirSync(path.join(OUT, 'i18n'), { recursive: true });
+  const langDir = path.join(ROOT, 'i18n/langs');
+  const langFiles = fs.existsSync(langDir) ? fs.readdirSync(langDir).filter(f => f.endsWith('.json')).sort() : [];
+  const okLangs = [];
+  if (langFiles.length) {
+    const chk = require('child_process').spawnSync(process.execPath, [path.join(ROOT, 'i18n/check.js')].concat(langFiles.map(f => f.replace(/\.json$/, ''))), { encoding: 'utf8' });
+    for (const f of langFiles) {
+      const code = f.replace(/\.json$/, '');
+      if (new RegExp('^✖ ' + code.replace('-', '\\-') + ':', 'm').test(chk.stdout)) { console.warn('   ⚠ 사전 제외(검증 실패): ' + code); continue; }
+      const j = JSON.parse(fs.readFileSync(path.join(langDir, f), 'utf8'));
+      fs.writeFileSync(path.join(OUT, 'i18n', f), JSON.stringify({ _meta: j._meta, strings: j.strings }));
+      okLangs.push(code);
+    }
+  }
 
   // ── PWA 파일 ──
   const icons = fs.readdirSync(path.join(ROOT, 'pwa/icons')).filter(f => f.endsWith('.png')).sort();
@@ -106,6 +123,6 @@ async function main() {
     '/index.html', '  ' + nocache.key + ': ' + nocache.value, '/admin.html', '  ' + nocache.key + ': ' + nocache.value,
     '/*.webmanifest', '  Content-Type: application/manifest+json', ''].join('\n'));
   const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(1) + ' KB';
-  console.log(`✔ 빌드 완료 → ${OUT}\n   index.html ${kb(h)} · admin.html ${kb(ad)} · PWA ${icons.length + 6}개 파일 (sw ${version}) · 모드: ${cfg.serverMode ? '서버 연결 (' + fb.projectId + ')' : '기기 단독(데모)'}`);
+  console.log(`✔ 빌드 완료 → ${OUT}\n   index.html ${kb(h)} · admin.html ${kb(ad)} · PWA ${icons.length + 6}개 파일 (sw ${version}) · 언어 ${okLangs.length + 1}개 · 모드: ${cfg.serverMode ? '서버 연결 (' + fb.projectId + ')' : '기기 단독(데모)'}`);
 }
 main().catch((e) => { console.error(e.message); process.exit(1); });
