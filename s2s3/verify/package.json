@@ -1,0 +1,7 @@
+{
+  "name": "coinlotto-verify",
+  "private": true,
+  "type": "commonjs",
+  "description": "관리자 기능 실제 동작 검증 — 단계별 화면을 HTML로 저장",
+  "scripts": { "walkthrough": "node admin-walkthrough.js" }
+}
