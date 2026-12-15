@@ -1,0 +1,38 @@
+{
+  "id": "./admin.html",
+  "name": "COIN LOTTO 관리자",
+  "short_name": "CL 관리자",
+  "description": "COIN LOTTO 운영 콘솔 — 입금·추첨·정산·지급 관리",
+  "start_url": "./admin.html?source=pwa",
+  "scope": "./admin.html",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-admin-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-admin-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "ko",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}

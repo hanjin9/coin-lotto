@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>COIN LOTTO — 인터넷 연결 필요</title>
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+<style>
+  html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
+  .w{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box;text-align:center}
+  img{width:112px;height:112px;border-radius:24px;margin-bottom:22px}
+  h1{font-size:20px;color:#ffd700;margin:0 0 10px}
+  p{font-size:14px;line-height:1.7;color:rgba(255,255,255,.75);margin:0 0 6px;max-width:340px}
+  button{margin-top:22px;padding:13px 28px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffd700,#ff9a00);color:#1a1406;font-weight:900;font-size:15px}
+</style>
+</head>
+<body>
+<div class="w">
+  <img src="./icons/icon-192.png" alt="">
+  <h1 id="t1">인터넷 연결이 필요합니다</h1>
+  <p id="t2">COIN LOTTO는 응모·입금 확인·당첨 조회를 모두 서버에서 실시간으로 처리합니다.</p>
+  <p id="t3">정확하지 않은 예전 정보를 보여 주지 않도록, 연결이 끊긴 동안에는 화면을 열지 않습니다.</p>
+  <button id="t4" onclick="location.reload()">다시 시도</button>
+</div>
+<script>
+/* 21개 언어: 앱에서 고른 언어(cl_lang) → 폰 언어 순 */
+(function(){var T={"en":["COIN LOTTO — Internet connection required","Internet connection required","COIN LOTTO processes entries, deposit checks and prize lookups on the server in real time.","To avoid showing outdated information, the app does not open while you are offline.","Try again"],"ja":["COIN LOTTO — インターネット接続が必要です","インターネット接続が必要です","COIN LOTTOは応募・入金確認・当選照会をすべてサーバーでリアルタイムに処理します。","古い情報を表示しないよう、オフラインの間は画面を開きません。","再試行"],"zh-CN":["COIN LOTTO — 需要网络连接","需要网络连接","COIN LOTTO 的投注、充值确认和中奖查询均由服务器实时处理。","为避免显示过期信息，离线时不会打开页面。","重试"],"zh-TW":["COIN LOTTO — 需要網路連線","需要網路連線","COIN LOTTO 的投注、入金確認與中獎查詢皆由伺服器即時處理。","為避免顯示過時資訊，離線時不會開啟畫面。","重試"],"es":["COIN LOTTO — Se requiere conexión a internet","Se requiere conexión a internet","COIN LOTTO procesa participaciones, depósitos y consultas de premios en el servidor en tiempo real.","Para no mostrar información desactualizada, la app no se abre sin conexión.","Reintentar"],"pt":["COIN LOTTO — Conexão com a internet necessária","Conexão com a internet necessária","O COIN LOTTO processa apostas, confirmação de depósitos e consulta de prêmios no servidor em tempo real.","Para não mostrar informações desatualizadas, o app não abre enquanto você estiver offline.","Tentar novamente"],"fr":["COIN LOTTO — Connexion Internet requise","Connexion Internet requise","COIN LOTTO traite les participations, les dépôts et la consultation des gains sur le serveur en temps réel.","Pour ne pas afficher d'informations obsolètes, l'application ne s'ouvre pas hors ligne.","Réessayer"],"de":["COIN LOTTO — Internetverbindung erforderlich","Internetverbindung erforderlich","COIN LOTTO verarbeitet Teilnahmen, Einzahlungen und Gewinnabfragen in Echtzeit auf dem Server.","Damit keine veralteten Daten angezeigt werden, öffnet sich die App offline nicht.","Erneut versuchen"],"it":["COIN LOTTO — Connessione Internet necessaria","Connessione Internet necessaria","COIN LOTTO elabora giocate, depositi e verifiche delle vincite sul server in tempo reale.","Per non mostrare informazioni obsolete, l'app non si apre offline.","Riprova"],"nl":["COIN LOTTO — Internetverbinding vereist","Internetverbinding vereist","COIN LOTTO verwerkt deelnames, stortingen en prijscontroles in realtime op de server.","Om geen verouderde informatie te tonen, opent de app niet zonder verbinding.","Opnieuw proberen"],"pl":["COIN LOTTO — Wymagane połączenie z internetem","Wymagane połączenie z internetem","COIN LOTTO obsługuje zakłady, wpłaty i sprawdzanie wygranych na serwerze w czasie rzeczywistym.","Aby nie pokazywać nieaktualnych danych, aplikacja nie otwiera się offline.","Spróbuj ponownie"],"tr":["COIN LOTTO — İnternet bağlantısı gerekli","İnternet bağlantısı gerekli","COIN LOTTO katılımları, para yatırma onaylarını ve ikramiye sorgularını sunucuda anlık işler.","Eski bilgi göstermemek için uygulama çevrimdışıyken açılmaz.","Tekrar dene"],"sv":["COIN LOTTO — Internetanslutning krävs","Internetanslutning krävs","COIN LOTTO hanterar spel, insättningar och vinstkontroller på servern i realtid.","För att inte visa inaktuell information öppnas appen inte offline.","Försök igen"],"cs":["COIN LOTTO — Je vyžadováno připojení k internetu","Je vyžadováno připojení k internetu","COIN LOTTO zpracovává sázky, vklady a ověřování výher na serveru v reálném čase.","Aby se nezobrazovaly zastaralé údaje, aplikace se offline neotevře.","Zkusit znovu"],"el":["COIN LOTTO — Απαιτείται σύνδεση στο διαδίκτυο","Απαιτείται σύνδεση στο διαδίκτυο","Το COIN LOTTO επεξεργάζεται συμμετοχές, καταθέσεις και ελέγχους κερδών στον διακομιστή σε πραγματικό χρόνο.","Για να μην εμφανίζονται παλιά στοιχεία, η εφαρμογή δεν ανοίγει χωρίς σύνδεση.","Δοκιμάστε ξανά"],"vi":["COIN LOTTO — Cần kết nối Internet","Cần kết nối Internet","COIN LOTTO xử lý vé dự thưởng, xác nhận nạp tiền và tra cứu giải thưởng trên máy chủ theo thời gian thực.","Để không hiển thị thông tin cũ, ứng dụng không mở khi bạn ngoại tuyến.","Thử lại"],"th":["COIN LOTTO — ต้องเชื่อมต่ออินเทอร์เน็ต","ต้องเชื่อมต่ออินเทอร์เน็ต","COIN LOTTO ประมวลผลการซื้อสลาก การยืนยันเงินฝาก และการตรวจรางวัลบนเซิร์ฟเวอร์แบบเรียลไทม์","เพื่อไม่ให้แสดงข้อมูลเก่า แอปจะไม่เปิดขณะออฟไลน์","ลองอีกครั้ง"],"id":["COIN LOTTO — Perlu koneksi internet","Perlu koneksi internet","COIN LOTTO memproses tiket, konfirmasi deposit, dan cek hadiah di server secara real-time.","Agar tidak menampilkan informasi lama, aplikasi tidak dibuka saat offline.","Coba lagi"],"fil":["COIN LOTTO — Kailangan ng internet connection","Kailangan ng internet connection","Pinoproseso ng COIN LOTTO ang mga ticket, deposit at pag-check ng premyo sa server nang real-time.","Para hindi magpakita ng lumang impormasyon, hindi bubukas ang app habang offline.","Subukang muli"],"sw":["COIN LOTTO — Muunganisho wa intaneti unahitajika","Muunganisho wa intaneti unahitajika","COIN LOTTO hushughulikia tiketi, uthibitisho wa amana na ukaguzi wa zawadi kwenye seva papo hapo.","Ili isionyeshe taarifa za zamani, programu haifunguki ukiwa nje ya mtandao.","Jaribu tena"]};var l=null;try{l=localStorage.getItem('cl_lang')}catch(e){}
+if(!l){var n=(navigator.languages||[navigator.language||''])[0]||'';n=n.toLowerCase();l=n.indexOf('zh')===0?(/tw|hk|hant/.test(n)?'zh-TW':'zh-CN'):(n.indexOf('tl')===0?'fil':n.split('-')[0]);}
+var t=T[l]||(l==='ko'?null:T.en);if(!t)return;document.documentElement.lang=l;document.title=t[0];
+['t1','t2','t3','t4'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.textContent=t[i+1];});})();
+window.addEventListener('online', function () { location.reload(); });
+</script>
+</body>
+</html>
