@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang xml:lang>
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>COIN LOTTO ������ ������</title>
+  <style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+  <style type="text/css">body{font-family:-apple-system,"Malgun Gothic","Noto Sans KR",sans-serif;max-width:860px;margin:24px auto;padding:0 16px;line-height:1.65;color:#1f2328}
+h1{border-bottom:3px solid #c9a227;padding-bottom:8px}h2{margin-top:32px;color:#7a5c00}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #d0d7de;padding:6px 10px;vertical-align:top}th{background:#f6f1e1}
+code,pre{background:#f6f8fa;border-radius:4px}pre{padding:12px;overflow-x:auto}
+</style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">COIN LOTTO ������ ������</h1>
+</header>
+<h1 id="coin-lotto-인계-자료-2026-12-15">COIN LOTTO 인계 자료
+(2026-12-15)</h1>
+<p>이 묶음은 COIN LOTTO(웹3 로또 앱)의 개발 결과물 전체입니다. 앱 개발은
+끝났고, <strong>의뢰인 명의 Firebase 준비와 실서비스 배포만 남아
+있습니다.</strong></p>
+<hr />
+<h2 id="무엇이-들어-있나요">1. 무엇이 들어 있나요</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>폴더</th>
+<th>내용</th>
+<th>누가 보면 되나</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>00_먼저_읽어주세요</code></td>
+<td>이 안내서 (md·html 두 형식, 내용 같음)</td>
+<td>모두</td>
+</tr>
+<tr class="even">
+<td><code>01_서비스_소스/s2s3/</code></td>
+<td>실서비스 전체 소스: 서버, 고객 화면, 관리자 콘솔, 금고 컨트랙트,
+원클릭 배포 도구, 운영 문서 8종</td>
+<td>개발 담당</td>
+</tr>
+<tr class="odd">
+<td><code>02_본체화면/</code></td>
+<td>고객 화면 본체 HTML 한 파일 (12/03 보강판, 디자인·문구 수정은 이
+파일에서)</td>
+<td>개발 담당</td>
+</tr>
+<tr class="even">
+<td><code>03_데모앱_PWA/</code></td>
+<td>서버 없이 화면만 볼 수 있는 데모 빌드 (고객 앱
+<code>index.html</code> + 관리자 앱 <code>admin.html</code>)</td>
+<td>모두 (화면 확인용)</td>
+</tr>
+<tr class="odd">
+<td><code>04_관리자기능_검증/</code></td>
+<td>관리자 기능 실제 동작 검증 보고서 + 단계별 화면 19장
+(<code>00_화면_모아보기.html</code>) + 정산 CSV</td>
+<td>모두</td>
+</tr>
+</tbody>
+</table>
+<p>운영 문서는 <code>01_서비스_소스/s2s3/docs/</code> 에 있습니다.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>문서</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>01_배포_가이드.md</code></td>
+<td>처음부터 실서비스까지 순서</td>
+</tr>
+<tr class="even">
+<td><code>02_운영_매뉴얼.md</code></td>
+<td>오너·임원·직원이 매주 하는 일, 추첨일·지급 절차</td>
+</tr>
+<tr class="odd">
+<td><code>03_보안_신뢰모델_한계.md</code></td>
+<td>보장되는 것과 사람이 지켜야 하는 것</td>
+</tr>
+<tr class="even">
+<td><code>04_인수인계.md</code></td>
+<td>넘겨받을 계정·비밀값·당일 점검표</td>
+</tr>
+<tr class="odd">
+<td><code>05_앱_설치_안내.md</code></td>
+<td>휴대폰에 앱 아이콘 만드는 법 (고객 공지용)</td>
+</tr>
+<tr class="even">
+<td><code>06_다국어_운영.md</code></td>
+<td>21개 언어 구조, 문구·언어 추가 방법</td>
+</tr>
+<tr class="odd">
+<td><code>07_의뢰인_Firebase_가입_안내.md</code></td>
+<td>의뢰인이 Firebase를 만드는 단계별 안내</td>
+</tr>
+<tr class="even">
+<td><code>08_오픈까지_워크플로.md</code></td>
+<td>카드 등록부터 첫 회차까지 전체 순서</td>
+</tr>
+</tbody>
+</table>
+<h2 id="완성된-것">2. 완성된 것</h2>
+<ul>
+<li><strong>고객 앱:</strong> 가입·로그인, 지갑 등록, 번호 선택·응모,
+당첨 조회, 청구. 21개 언어(국가 선택으로 전환).</li>
+<li><strong>결제 코인:</strong> WLD·USDT(Optimism, MetaMask), XRP(XRPL,
+Xaman). 서버가 체인에서 입금을 직접 확인해야 응모권이 나옵니다.</li>
+<li><strong>관리자 콘솔:</strong> 오너·임원·직원 3등급. 관리자 2명이
+같은 당첨번호를 넣으면 정산과 지급대장이 자동으로 만들어집니다.</li>
+<li><strong>정산 규칙:</strong> 재원 = 확정 응모의 50%, 1등 70% · 2등
+20% · 3등 7% · 4등 2개. 소수점 지급(WLD·XRP 0.0001, USDT 0.01). 마감 토
+12:00, 추첨 20:45(KST).</li>
+<li><strong>설치형 앱(PWA):</strong> 고객 앱과 관리자 앱이 휴대폰에 따로
+설치됩니다.</li>
+<li><strong>검증:</strong> 자동 시험 105건 전부 통과 (2026-12-15 다시
+실행해 확인). 관리자 3등급·입금 확인·2인 번호 확정·정산·지급을 화면으로
+한 회차 끝까지 운영한 검증 37건도 전부 통과
+(<code>04_관리자기능_검증/</code>).</li>
+</ul>
+<h2 id="남은-일-의뢰인-쪽">3. 남은 일 (의뢰인 쪽)</h2>
+<p>현재 Firebase 프로젝트 <strong><code>lotto-7ccaf</code></strong> 가
+만들어져 있고, 결제 카드 등록에서 멈춰 있습니다.</p>
+<ol type="1">
+<li>Firebase 콘솔 → 프로젝트 설정 → 사용량 및 결제 → 요금제 수정 →
+<strong>Blaze</strong> + 카드 등록 (예산 알림 10달러)
+<ul>
+<li>결제 계정 이름은 <strong>카드에 새겨진 영문 이름과 똑같이</strong>,
+개인 카드는 계정 유형 ‘개인’.</li>
+<li>해외 결제 가능한 VISA·Master 카드.</li>
+</ul></li>
+<li>왼쪽 메뉴 빌드 → Authentication → <strong>이메일/비밀번호 사용
+설정</strong></li>
+<li>프로젝트 설정 → 사용자 및 권한 → <strong>배포 담당자를 ’소유자’로
+초대</strong> (배포 뒤 ’편집자’로 낮추거나 삭제)</li>
+</ol>
+<p>자세한 화면 순서는 <code>docs/07</code>, <code>docs/08</code> 을
+보세요.</p>
+<h2 id="배포에-필요한-값">4. 배포에 필요한 값</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>값</th>
+<th>예시</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Firebase 프로젝트 ID</td>
+<td><code>lotto-7ccaf</code></td>
+<td>이미 있음</td>
+</tr>
+<tr class="even">
+<td>WLD·USDT 수신 지갑 (Optimism)</td>
+<td><code>0x…</code> 40자리</td>
+<td>하드웨어 지갑·멀티시그 권장</td>
+</tr>
+<tr class="odd">
+<td>XRP 수신 지갑</td>
+<td><code>r…</code></td>
+<td><strong>개인 지갑</strong>이어야 함 (거래소 입금 주소 안 됨)</td>
+</tr>
+<tr class="even">
+<td>최초 오너 이메일</td>
+<td></td>
+<td>관리자 콘솔 주인</td>
+</tr>
+<tr class="odd">
+<td>두 번째 관리자 이메일</td>
+<td></td>
+<td>당첨번호 2인 확정용</td>
+</tr>
+<tr class="even">
+<td>Alchemy API 키</td>
+<td></td>
+<td>Optimism 입금 확인용. 배포값 파일에만 넣고 메신저·메일로 돌리지
+않기</td>
+</tr>
+</tbody>
+</table>
+<p><strong>절대 보내지 않는 것:</strong> 지갑 비밀키·복구 문구(시드),
+카드 번호, 계정 비밀번호, Firebase ‘새 비공개 키 생성’ 파일. 자금에 닿는
+열쇠는 의뢰인만 만들고 의뢰인만 보관합니다.</p>
+<h2 id="배포-방법-개발-담당">5. 배포 방법 (개발 담당)</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> 01_서비스_소스/s2s3</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> deploy/배포값.example.env deploy/배포값.env   <span class="co"># 위 4장 값 채우기</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> deploy/deploy.js <span class="at">--dry-run</span>                  <span class="co"># 점검만 (아무것도 바꾸지 않음)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> deploy/deploy.js                            <span class="co"># 실제 배포 (서버·DB·비밀값·화면·호스팅)</span></span></code></pre></div>
+<p>배포가 끝나면 주소는 <code>https://lotto-7ccaf.web.app</code> (고객),
+<code>https://lotto-7ccaf.web.app/admin.html</code> (관리자) 입니다.
+그다음 순서: 오너 가입 → 최초 오너 설정 → 두 번째 관리자 추가 → 소액
+점검(WLD 1개, XRP 1개) → 첫 토요일 회차.</p>
+<h2 id="데모-앱-보는-법">6. 데모 앱 보는 법</h2>
+<ul>
+<li><code>03_데모앱_PWA/index.html</code> 을 브라우저로 열면 화면을 볼
+수 있습니다. 왼쪽 아래에 <code>DEMO · 서버 미연결</code> 이
+표시됩니다.</li>
+<li>파일로 열면 ‘앱 설치’ 기능은 동작하지 않습니다(설치는 https
+주소에서만 됨).</li>
+<li><strong>데모로는 실제 응모·입금을 받으면 안 됩니다.</strong> 입금
+확인·정산이 실제로 처리되지 않습니다.</li>
+</ul>
+<h2 id="자동-시험-다시-돌리기">7. 자동 시험 다시 돌리기</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> 01_서비스_소스/s2s3</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> server/functions <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> install <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> test<span class="kw">)</span>   <span class="co"># 서버 62건</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> contracts <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> install <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> test<span class="kw">)</span>          <span class="co"># 금고 18건</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> client <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> install <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> test<span class="kw">)</span>             <span class="co"># 화면 21건</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> deploy <span class="kw">&amp;&amp;</span> <span class="ex">npm</span> test<span class="kw">)</span>                            <span class="co"># 배포 도구 4건</span></span></code></pre></div>
+<p>화면·배포 도구 시험은 서버 폴더(<code>server/functions</code>)의
+설치가 끝난 뒤 돌려야 합니다.</p>
+<h2 id="알아-두실-점">8. 알아 두실 점</h2>
+<ul>
+<li>법적 효력이 있는 문장(약관·청구 기한·환불)은 원어민 검수를 권합니다.
+최소 영어·일본어·중국어.</li>
+<li>언어를 여는 것과 그 나라에서 영업할 수 있는 것은 다릅니다. 온라인
+복권은 대부분 허가제입니다. 법률 검토는 이 개발 범위에 들어 있지
+않습니다.</li>
+<li>금고 컨트랙트(당첨자 직접 수령)는 외부 감사 전까지 쓰지 않고, 수동
+지급으로 시작하기를 권합니다.</li>
+<li>수신 지갑 열쇠를 가진 사람은 서버와 상관없이 자금을 옮길 수
+있습니다.</li>
+</ul>
+</body>
+</html>

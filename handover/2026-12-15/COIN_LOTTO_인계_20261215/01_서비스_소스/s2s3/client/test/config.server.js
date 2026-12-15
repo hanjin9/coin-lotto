@@ -1,0 +1,1 @@
+window.CL_CONFIG = { serverMode: true, firebase: { apiKey: 'AIzaTest-key', authDomain: 'demo.firebaseapp.com', projectId: 'demo-coinlotto', appId: '1:1:web:1' }, region: 'asia-northeast3', chainId: 10 };
