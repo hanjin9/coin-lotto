@@ -11,7 +11,7 @@
  *   같은 입금을 몇 번 처리해도 결과가 같다. 웹훅 중복·스캔 재시도·함수 재시작에 안전하다.
  */
 const crypto = require('crypto');
-const { verifyMessage } = require('ethers');
+const { verifyMessage, hashMessage, AbiCoder } = require('ethers');
 const { normEvm, normXrp, splitUnits, serialFor, safeKey } = require('./util');
 const { parseEvmTransfer, parseXrpPayment, TRANSFER_TOPIC, pad32 } = require('./chain');
 const { bad, precond, notFound, exists, denied } = require('./errors');
@@ -28,13 +28,30 @@ function walletMessage(uid, address) {
 }
 
 /* ───────────── 지갑 · 태그 등록 (사용자) ───────────── */
+/** EIP-1271: 계약 지갑에 '이 서명이 당신 것인가' 를 묻는다. 맞으면 0x1626ba7e 를 돌려준다. 읽기 전용 호출 */
+const EIP1271_MAGIC = '0x1626ba7e';
+async function isValid1271(ctx, addr, digest, sig) {
+  const data = EIP1271_MAGIC + AbiCoder.defaultAbiCoder().encode(['bytes32', 'bytes'], [digest, sig]).slice(2);
+  const calls = [];
+  if (ctx.cfg.worldChain && typeof ctx.chain.wcCall === 'function') calls.push(() => ctx.chain.wcCall(addr, data));
+  if (typeof ctx.chain.evmCall === 'function') calls.push(() => ctx.chain.evmCall(addr, data));
+  for (const c of calls) {
+    try { const r = String(await c() || ''); if (r.toLowerCase().slice(0, 10) === EIP1271_MAGIC) return true; } catch (e) { /* 계약이 아니거나 그 체인에 없음 → 다음 체인 */ }
+  }
+  return false;
+}
+
 async function registerWallet(ctx, uid, input) {
   requireUser(uid);
   const addr = normEvm(input && input.address);
-  let signer;
-  try { signer = verifyMessage(walletMessage(uid, addr), String(input.signature)).toLowerCase(); }
-  catch (e) { throw bad('서명 형식이 올바르지 않습니다'); }
-  if (signer !== addr) throw denied('서명이 이 지갑 주소와 일치하지 않습니다');
+  const msg = walletMessage(uid, addr), sig = String(input && input.signature || '');
+  let signer = null;
+  try { signer = verifyMessage(msg, sig).toLowerCase(); } catch (e) { signer = null; }
+  if (signer !== addr) {
+    /* 스마트 지갑(World App·Safe 등)은 개인키 서명이 아니라 EIP-1271(isValidSignature)로 확인한다 — World Chain → Optimism 순 */
+    if (!/^0x[0-9a-fA-F]+$/.test(sig) || sig.length < 132) throw bad('서명 형식이 올바르지 않습니다');
+    if (!(await isValid1271(ctx, addr, hashMessage(msg), sig))) throw denied('서명이 이 지갑 주소와 일치하지 않습니다');
+  }
   const now = ctx.now(), db = ctx.db;
   const mine = (await db.ref('cl/users/' + uid + '/wallets/evm').get()).val() || {};
   if (!mine[addr] && Object.keys(mine).length >= MAX_WALLETS_PER_USER) throw precond('계정당 지갑은 ' + MAX_WALLETS_PER_USER + '개까지 등록할 수 있습니다');
@@ -97,6 +114,7 @@ async function recordDeposit(ctx, dep) {
   };
   if (dep.tag != null) base.tag = dep.tag;
   if (dep.logIndex != null) base.logIndex = dep.logIndex;
+  if (dep.network) base.network = dep.network;
   const res = await ctx.db.ref('cl/deposits/' + dep.id).transaction(cur => cur ? undefined : base);
   if (!res.committed) { const c = res.snapshot.val(); return { id: dep.id, status: c ? c.status : 'unknown', duplicate: true }; }
   return routeDeposit(ctx, base);
@@ -235,6 +253,32 @@ async function scanEvm(ctx) {
   return out;
 }
 
+/** World Chain WLD 입금 스캔 — scanEvm 과 같은 규칙(확인 수·조각 크기·중복 방지), 상태는 cl/state/wc 에 따로 */
+async function scanWc(ctx) {
+  const { db, cfg, chain } = ctx;
+  if (!cfg.worldChain || !cfg.tokens.WLD.wcAddress) return { skipped: 'World Chain 꺼짐' };
+  if (!cfg.treasuryEvm) return { skipped: 'treasuryEvm 미설정' };
+  if (typeof chain.wcBlockNumber !== 'function') return { skipped: 'World Chain 접속 주소 없음' };
+  const latest = await chain.wcBlockNumber();
+  const safe = latest - (cfg.wcConfirmations || cfg.evmConfirmations);
+  const last = (await db.ref('cl/state/wc/lastBlock').get()).val();
+  let from = last ? last + 1 : Math.max(1, safe - cfg.evmInitialLookback);
+  const out = { from, to: from - 1, found: 0, credited: 0, unmatched: 0 };
+  for (let chunk = 0; chunk < 25 && from <= safe; chunk++) {
+    const to = Math.min(safe, from + cfg.evmChunk - 1);
+    const logs = await chain.wcGetLogs({ address: [cfg.tokens.WLD.wcAddress], topics: [TRANSFER_TOPIC, null, pad32(cfg.treasuryEvm)], fromBlock: from, toBlock: to });
+    for (const log of logs || []) {
+      const dep = parseEvmTransfer(log, cfg, 'wc');
+      if (!dep || dep.block > safe) continue;
+      const r = await recordDeposit(ctx, dep);
+      if (!r.duplicate) { out.found++; if (r.status === 'credited') out.credited++; if (r.status === 'unmatched' || r.status === 'oversize') out.unmatched++; }
+    }
+    await db.ref('cl/state/wc/lastBlock').set(to);
+    out.to = to; from = to + 1;
+  }
+  return out;
+}
+
 async function scanXrp(ctx) {
   const { db, cfg, chain } = ctx;
   if (!cfg.treasuryXrp) return { skipped: 'treasuryXrp 미설정' };
@@ -283,5 +327,5 @@ async function assignDeposit(ctx, actor, input) {
 module.exports = {
   walletMessage, registerWallet, getXrpTag, setPayoutAddress,
   recordDeposit, routeDeposit, issueTickets, finishIssue, repairDeposits, rematchFrom,
-  scanEvm, scanXrp, listUnmatched, assignDeposit, MAX_WALLETS_PER_USER
+  scanEvm, scanWc, scanXrp, listUnmatched, assignDeposit, MAX_WALLETS_PER_USER
 };

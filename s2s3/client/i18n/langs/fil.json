@@ -2,7 +2,7 @@
  "_meta": {
   "lang": "fil",
   "name": "Filipino",
-  "source_count": 1190
+  "source_count": 1192
  },
  "strings": {
   "— {0} 장 더 선택하세요": "— pumili pa ng {0} ticket",
@@ -246,6 +246,7 @@
   "🌍 {0} 언어 준비 중입니다!": "🌍 Paparating ang {0} na wika!",
   "🌍 언어 선택": "🌍 Pumili ng wika",
   "🌐 WLD 송금 주소 (Optimism Mainnet)": "🌐 WLD deposit address (Optimism Mainnet)",
+  "🌐 WLD 송금 주소 (World Chain · Optimism)": "🌐 WLD deposit address (World Chain · Optimism)",
   "🎉 가입 완료! 환영합니다": "🎉 Rehistrado ka na! Maligayang pagdating",
   "🎉 가입 완료! 환영합니다!": "🎉 Rehistrado ka na! Maligayang pagdating!",
   "🎉 가입하기": "🎉 Mag-sign up",
@@ -1188,6 +1189,7 @@
   "WLD_LOTTO_증서_": "WLD_LOTTO_Certificate_",
   "WLD_LOTTO_증서.png": "WLD_LOTTO_Certificate.png",
   "WLD_LOTTO_증서{0}": "WLD_LOTTO_Certificate{0}",
+  "WLD는 World Chain과 Optimism 모두 받습니다 — World App에서 그대로 보내도 됩니다": "Tinatanggap ang WLD sa World Chain at Optimism — puwede kang mag-send diretso mula sa World App",
   "XRP = 응모권": "XRP = ticket",
   "XRP 당첨금은 서명 청구를 지원하지 않습니다 — 운영자에게 문의하세요": "Hindi puwedeng i-claim gamit ang signature ang XRP na premyo — kontakin ang operator",
   "XRP 수신주소 변경": "Palitan ang XRP receiving address",

@@ -340,3 +340,29 @@ test('소액 회차 — 3장만 있어도 1등 1.05개 지급·청구 가능 / �
   assert.match(txt(A, 'svAccount'), /지급액 없음/); assert.equal(A.doc.querySelector('#svAccount button[onclick*="CLUser.claim("]'), null, '청구 버튼이 없다');
   assert.deepEqual(A.errors, []);
 });
+
+test('World Chain 안내 — 서버가 World Chain 도 받으면 WLD 구입 화면에 표시, 꺼지면 Optimism 만 (USDT 는 늘 Optimism)', async () => {
+  const on = T.makeWorld();
+  const A = await T.loadPage(DIR, 'index.html', { world: on, wallet: T.fakeWallet() });
+  await until(() => A.win.CLUser && A.win.CLUser.pub, 4000, '공개 설정 수신');
+  assert.deepEqual(A.win.CLUser.pub.config.networks.WLD, ['worldchain', 'optimism']);
+  assert.match(txt(A, 'coinInfo-WLD'), /World Chain · Optimism/);
+  assert.match(txt(A, 'svWcNote'), /World App/);
+  assert.match(txt(A, 'coinInfo-USDT'), /Optimism Mainnet/); assert.doesNotMatch(txt(A, 'coinInfo-USDT'), /World Chain/);
+  A.close();
+  const off = T.makeWorld({ worldChain: false });
+  const B = await T.loadPage(DIR, 'index.html', { world: off, wallet: T.fakeWallet() });
+  await until(() => B.win.CLUser && B.win.CLUser.pub, 4000, '공개 설정 수신');
+  assert.deepEqual(B.win.CLUser.pub.config.networks.WLD, ['optimism']);
+  assert.doesNotMatch(txt(B, 'coinInfo-WLD'), /World Chain/); assert.equal($(B, 'svWcNote'), null);
+});
+
+test('World Chain 안내 — 다른 언어에서도 번역되어 보인다 (영어·일본어)', async () => {
+  for (const [lang, re] of [['en', /accepted on both World Chain and Optimism/], ['ja', /World ChainとOptimismの両方/]]) {
+    const p = await T.loadPage(DIR, 'index.html', { world: T.makeWorld(), wallet: T.fakeWallet(), lang });
+    await until(() => p.win.CLUser && p.win.CLUser.pub && p.win.CLI18N && p.win.CLI18N.lang() === lang, 4000, lang + ' 적용');
+    await until(() => re.test(txt(p, 'svWcNote')), 3000, lang + ' 안내 번역');
+    assert.doesNotMatch(txt(p, 'svWcNote'), /[가-힣]/);
+    p.close();
+  }
+});

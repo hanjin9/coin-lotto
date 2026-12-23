@@ -24,7 +24,8 @@ WLD·XRP·USDT 코인으로 응모하고, 한국 동행복권 로또 6/45(토요
 - 빌드 기준 화면 = `s2s3/client/legacy/index.base.html`(12/03 보강판, 결정 ① 확정). `client/public/…Manus…html` 은 옛 서비스 파일.
 - 정산 = **소수점 지급**(결정 ②): WLD·XRP 소수 4자리, USDT 2자리, 나머지 이월. 엔진 `s2s3/server/functions/src/engine.js`.
 - 배포 = `s2s3/deploy/배포값.env` 채우고 `node s2s3/deploy/deploy.js` (`--dry-run` 먼저). 남은 것은 계정·카드·지갑 값뿐.
-- 시험 105건: `server/functions` 62 · `contracts` 18 · `client` 21 · `deploy` 4 — 각 폴더에서 `npm test`.
+- 시험 113건: `server/functions` 68 · `contracts` 18 · `client` 23 · `deploy` 4 — 각 폴더에서 `npm test`.
+- 수신 체인(2026-12-23 결정 A+C): 수신 지갑 = 의뢰인 메타마스크 `0x…` 1개(WLD·USDT 공용) + Xaman `r…` 1개. **WLD 는 World Chain(480, 토큰 0x2cfc…3003)·Optimism 둘 다**, USDT 는 Optimism 만. World Chain 접속은 Alchemy 키로 자동(`WORLD_CHAIN=on|off`). 스마트 지갑(World App·Safe) 지갑 등록은 EIP-1271 확인. 기존 `0xf4eb…1599` 는 화영님 World App 지갑 — 수신 지갑으로 쓰지 않음.
 - 다국어(2026-12-04): 한국어+20개 언어, 국가 선택→언어. 번역 층 `s2s3/client/src/cl-i18n.js`(화면 코드 무수정, 한글 정확 일치만 교체), 사전 `s2s3/client/i18n/langs/`, 문구 추가 시 `node i18n/extract.js` → `check.js`. 관리자 콘솔은 한국어.
 - ⚠ 저장소 루트의 `package.json`(type: module)·`hardhat.config.ts` 가 하위 폴더 도구에 끼어든다 → `s2s3/contracts` 는 `--config` 고정, `s2s3/deploy` 는 자체 `package.json`(commonjs).
 - 최신 인계: `docs/다국어_21개언어_완성_인계_20261204_163300_Claude_Han_Jin.md` (이전: `S2S3_PWA_배포준비_완성_인계_20261203_162800`)

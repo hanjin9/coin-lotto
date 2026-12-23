@@ -170,19 +170,24 @@ async function verifyTransfer(ctx, p, txHashIn) {
   if (tok.chain === 'evm') {
     if (!/^0x[0-9a-fA-F]{64}$/.test(String(txHashIn))) throw bad('트랜잭션 해시 형식이 올바르지 않습니다 (0x + 64자)');
     const h = txHashIn.toLowerCase();
-    const rc = await ctx.chain.evmGetReceipt(h);
+    /* Optimism 먼저, 없으면 World Chain(WLD 만) — 지급을 어느 체인으로 보냈든 확인한다 */
+    const nets = [{ net: 'op', get: ctx.chain.evmGetReceipt, block: ctx.chain.evmBlockNumber, conf: cfg.evmConfirmations, token: tok.address, prefix: 'evm_', sources: [cfg.treasuryEvm, cfg.vaultAddress] }];
+    if (p.coin === 'WLD' && cfg.worldChain && tok.wcAddress && typeof ctx.chain.wcGetReceipt === 'function')
+      nets.push({ net: 'wc', get: ctx.chain.wcGetReceipt, block: ctx.chain.wcBlockNumber, conf: cfg.wcConfirmations || cfg.evmConfirmations, token: tok.wcAddress, prefix: 'wc_', sources: [cfg.treasuryEvm] });
+    let rc = null, N = null;
+    for (const n of nets) { const r = await n.get(h); if (r) { rc = r; N = n; break; } }
     if (!rc) throw precond('체인에서 트랜잭션을 찾을 수 없습니다 — 아직 처리 전일 수 있습니다');
     if (rc.status !== '0x1') throw precond('실패한 트랜잭션입니다');
-    const latest = await ctx.chain.evmBlockNumber();
-    if (latest - parseInt(rc.blockNumber, 16) < cfg.evmConfirmations) throw precond('확인 수가 부족합니다 — 1~2분 뒤 다시 시도하세요');
-    const sources = [cfg.treasuryEvm, cfg.vaultAddress].filter(Boolean).map(s => s.toLowerCase());
-    const hits = (rc.logs || []).filter(l => String(l.address).toLowerCase() === tok.address && l.topics && l.topics.length === 3 &&
+    const latest = await N.block();
+    if (latest - parseInt(rc.blockNumber, 16) < N.conf) throw precond('확인 수가 부족합니다 — 1~2분 뒤 다시 시도하세요');
+    const sources = N.sources.filter(Boolean).map(s => s.toLowerCase());
+    const hits = (rc.logs || []).filter(l => String(l.address).toLowerCase() === N.token && l.topics && l.topics.length === 3 &&
       String(l.topics[0]).toLowerCase() === TRANSFER_TOPIC && sources.indexOf(topicToAddr(l.topics[1])) >= 0 &&
       topicToAddr(l.topics[2]) === p.payoutAddress && BigInt(l.data) >= want);
     if (!hits.length) throw precond('이 트랜잭션에는 해당 지급이 없습니다 — 운영지갑에서 ' + p.payoutAddress + ' 로 ' + p.coin + ' ' + p.amount + '개 이상 전송이어야 합니다');
     // 정확히 같은 금액의 전송을 먼저, 그다음 초과분이 가장 작은 전송을 쓴다 (일괄 송금에서 큰 전송이 작은 지급에 소진되지 않게)
     hits.sort((a, b) => { const x = BigInt(a.data), y = BigInt(b.data); return x < y ? -1 : x > y ? 1 : 0; });
-    for (const l of hits) { const key = 'evm_' + h + '_' + parseInt(l.logIndex, 16); if (await reserve(key)) return { key, txHash: h }; }
+    for (const l of hits) { const key = N.prefix + h + '_' + parseInt(l.logIndex, 16); if (await reserve(key)) return { key, txHash: h, network: N.net }; }
     throw precond('이 트랜잭션은 이미 다른 지급 건의 증빙으로 사용되었습니다');
   }
   if (!/^[0-9a-fA-F]{64}$/.test(String(txHashIn))) throw bad('XRP 트랜잭션 해시 형식이 올바르지 않습니다 (64자)');

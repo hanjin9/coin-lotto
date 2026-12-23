@@ -190,6 +190,20 @@
       if (c.treasuryEvm) { g.COINS.WLD.wallet = c.treasuryEvm; g.COINS.USDT.wallet = c.treasuryEvm; }
       if (c.treasuryXrp) g.COINS.XRP.wallet = c.treasuryXrp;
     }
+    /* WLD: 서버가 World Chain 도 받는다고 하면 네트워크 안내를 바꾼다 (2026-12-23 결정 C). USDT 는 Optimism 그대로 */
+    var wcOn = !!(c.networks && c.networks.WLD && c.networks.WLD.indexOf('worldchain') >= 0);
+    if (wcOn && g.COINS && g.COINS.WLD) g.COINS.WLD.network = 'World Chain · Optimism';
+    var box = $('coinInfo-WLD');
+    if (box && wcOn) {
+      var sp = box.querySelectorAll('.pr span');
+      if (sp[1]) sp[1].textContent = '✓ World Chain · Optimism';
+      if (!$('svWcNote')) {
+        var note = document.createElement('div'); note.id = 'svWcNote';
+        note.style.cssText = 'margin-top:6px;font-size:11px;line-height:1.5;color:rgba(253,230,138,.8)';
+        note.textContent = 'WLD는 World Chain과 Optimism 모두 받습니다 — World App에서 그대로 보내도 됩니다';
+        box.appendChild(note);
+      }
+    }
     try { g.selectBuyCoin(curCoin()); } catch (e) { renderDepositQr(); }
   }
   function buyPanelHost() {

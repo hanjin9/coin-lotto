@@ -2,7 +2,7 @@
  "_meta": {
   "lang": "sw",
   "name": "Kiswahili",
-  "source_count": 1190
+  "source_count": 1192
  },
  "strings": {
   "— {0} 장 더 선택하세요": "— chagua {0} zaidi",
@@ -246,6 +246,7 @@
   "🌍 {0} 언어 준비 중입니다!": "🌍 Lugha ya {0} inakuja hivi karibuni!",
   "🌍 언어 선택": "🌍 Chagua lugha",
   "🌐 WLD 송금 주소 (Optimism Mainnet)": "🌐 Anwani ya kuweka WLD (Optimism Mainnet)",
+  "🌐 WLD 송금 주소 (World Chain · Optimism)": "🌐 Anwani ya kuweka WLD (World Chain · Optimism)",
   "🎉 가입 완료! 환영합니다": "🎉 Umejisajili! Karibu",
   "🎉 가입 완료! 환영합니다!": "🎉 Umejisajili! Karibu!",
   "🎉 가입하기": "🎉 Jisajili",
@@ -1188,6 +1189,7 @@
   "WLD_LOTTO_증서_": "WLD_LOTTO_cheti_",
   "WLD_LOTTO_증서.png": "WLD_LOTTO_cheti.png",
   "WLD_LOTTO_증서{0}": "WLD_LOTTO_cheti{0}",
+  "WLD는 World Chain과 Optimism 모두 받습니다 — World App에서 그대로 보내도 됩니다": "WLD inapokelewa kwenye World Chain na Optimism — unaweza kutuma moja kwa moja kutoka World App",
   "XRP = 응모권": "XRP = tiketi",
   "XRP 당첨금은 서명 청구를 지원하지 않습니다 — 운영자에게 문의하세요": "Zawadi za XRP hazitumii madai kwa sahihi — wasiliana na mwendeshaji",
   "XRP 수신주소 변경": "Badilisha anwani ya kupokea XRP",

@@ -2,7 +2,7 @@
  "_meta": {
   "lang": "tr",
   "name": "Türkçe",
-  "source_count": 1190
+  "source_count": 1192
  },
  "strings": {
   "— {0} 장 더 선택하세요": "— {0} bilet daha seçin",
@@ -246,6 +246,7 @@
   "🌍 {0} 언어 준비 중입니다!": "🌍 {0} dili hazırlanıyor!",
   "🌍 언어 선택": "🌍 Dil seçimi",
   "🌐 WLD 송금 주소 (Optimism Mainnet)": "🌐 WLD gönderim adresi (Optimism Mainnet)",
+  "🌐 WLD 송금 주소 (World Chain · Optimism)": "🌐 WLD gönderim adresi (World Chain · Optimism)",
   "🎉 가입 완료! 환영합니다": "🎉 Kayıt tamam! Hoş geldiniz",
   "🎉 가입 완료! 환영합니다!": "🎉 Kayıt tamam! Hoş geldiniz!",
   "🎉 가입하기": "🎉 Kaydol",
@@ -1188,6 +1189,7 @@
   "WLD_LOTTO_증서_": "WLD_LOTTO_sertifika_",
   "WLD_LOTTO_증서.png": "WLD_LOTTO_sertifika.png",
   "WLD_LOTTO_증서{0}": "WLD_LOTTO_sertifika{0}",
+  "WLD는 World Chain과 Optimism 모두 받습니다 — World App에서 그대로 보내도 됩니다": "WLD hem World Chain hem Optimism üzerinden kabul edilir — doğrudan World App'ten gönderebilirsiniz",
   "XRP = 응모권": "XRP = bilet",
   "XRP 당첨금은 서명 청구를 지원하지 않습니다 — 운영자에게 문의하세요": "XRP ikramiyeleri imzalı talebi desteklemez — operatöre başvurun",
   "XRP 수신주소 변경": "XRP alıcı adresini değiştir",

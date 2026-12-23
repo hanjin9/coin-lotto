@@ -29,6 +29,15 @@ const DRAW_QUORUM = defineInt('DRAW_QUORUM', { default: 2, description: '당첨�
 const XRPL_RPC_URL = defineString('XRPL_RPC_URL', { default: 'https://xrplcluster.com' });
 const WLD_ADDRESS = defineString('WLD_ADDRESS', { default: DEFAULTS.tokens.WLD.address });
 const USDT_ADDRESS = defineString('USDT_ADDRESS', { default: DEFAULTS.tokens.USDT.address });
+/* World Chain (체인 480) — WLD 추가 수신. WC_RPC_URL 이 비면 Alchemy Optimism 주소에서 같은 키로 자동 생성, 그것도 아니면 공개 주소 */
+const WC_WLD_ADDRESS = defineString('WC_WLD_ADDRESS', { default: DEFAULTS.tokens.WLD.wcAddress });
+const WC_RPC_URL = defineString('WC_RPC_URL', { default: '' });
+const WORLD_CHAIN = defineString('WORLD_CHAIN', { default: 'on', description: 'World Chain WLD 입금 받기: on | off' });
+function wcRpc(op) {
+  const own = WC_RPC_URL.value().trim(); if (own) return own;
+  const m = /^https:\/\/opt-mainnet\.g\.alchemy\.com\/v2\/([A-Za-z0-9_-]+)$/.exec(String(op || '').trim());
+  return m ? 'https://worldchain-mainnet.g.alchemy.com/v2/' + m[1] : 'https://worldchain-mainnet.g.alchemy.com/public';
+}
 // ── 비밀값 (firebase functions:secrets:set 으로 등록) ──
 const OP_RPC_URL = defineSecret('OP_RPC_URL');                     // 예: https://opt-mainnet.g.alchemy.com/v2/<키>
 const SERIAL_SALT = defineSecret('SERIAL_SALT');                   // 32자 이상 무작위 문자열. 한 번 정하면 바꾸지 않는다
@@ -54,11 +63,12 @@ async function buildCtx() {
   const base = merge({
     treasuryEvm: TREASURY_EVM.value().trim().toLowerCase(), treasuryXrp: TREASURY_XRP.value().trim(),
     ownerEmail: OWNER_EMAIL.value().trim(), drawQuorum: DRAW_QUORUM.value(),
-    tokens: { WLD: { chain: 'evm', address: WLD_ADDRESS.value().trim().toLowerCase(), decimals: 18 },
+    worldChain: WORLD_CHAIN.value().trim() !== 'off',
+    tokens: { WLD: { chain: 'evm', address: WLD_ADDRESS.value().trim().toLowerCase(), wcAddress: WC_WLD_ADDRESS.value().trim().toLowerCase(), decimals: 18 },
               USDT: { chain: 'evm', address: USDT_ADDRESS.value().trim().toLowerCase(), decimals: 6 }, XRP: { chain: 'xrpl', decimals: 6 } }
   });
   const cfg = await A.loadConfig(db, base);
-  const chain = makeChain({ evmRpcUrl: OP_RPC_URL.value(), xrplRpcUrl: XRPL_RPC_URL.value() });
+  const chain = makeChain({ evmRpcUrl: OP_RPC_URL.value(), wcRpcUrl: base.worldChain ? wcRpc(OP_RPC_URL.value()) : '', xrplRpcUrl: XRPL_RPC_URL.value() });
   const ctx = { db, cfg, chain, now: () => Date.now(), secrets: { serialSalt: SERIAL_SALT.value() }, auth: admin.auth(), official: fetchOfficial };
   if (cfg.vaultAddress) {
     ctx.vaultReader = makeVaultReader(chain, cfg.vaultAddress);

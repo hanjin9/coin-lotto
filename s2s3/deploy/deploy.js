@@ -105,7 +105,8 @@ function secretGet(name, env) {
 // ── 생성물 ──
 function serverEnvText(v) {
   return ['# deploy.js 가 배포값.env 에서 만든 파일 — 직접 고치지 말고 배포값.env 를 고친 뒤 다시 배포', 'TREASURY_EVM=' + v.TREASURY_EVM, 'TREASURY_XRP=' + v.TREASURY_XRP,
-    'OWNER_EMAIL=' + v.OWNER_EMAIL, 'DRAW_QUORUM=' + (v.DRAW_QUORUM || 2), 'XRPL_RPC_URL=' + (v.XRPL_RPC_URL || 'https://xrplcluster.com')]
+    'OWNER_EMAIL=' + v.OWNER_EMAIL, 'DRAW_QUORUM=' + (v.DRAW_QUORUM || 2), 'XRPL_RPC_URL=' + (v.XRPL_RPC_URL || 'https://xrplcluster.com'),
+    'WORLD_CHAIN=' + ((v.WORLD_CHAIN || 'on').toLowerCase() === 'off' ? 'off' : 'on')]
     .concat(v.WLD_ADDRESS ? ['WLD_ADDRESS=' + v.WLD_ADDRESS] : []).concat(v.USDT_ADDRESS ? ['USDT_ADDRESS=' + v.USDT_ADDRESS] : []).join('\n') + '\n';
 }
 function clientConfigText(v, sdk) {

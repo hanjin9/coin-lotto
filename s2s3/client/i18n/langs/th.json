@@ -2,7 +2,7 @@
  "_meta": {
   "lang": "th",
   "name": "ไทย",
-  "source_count": 1190
+  "source_count": 1192
  },
  "strings": {
   "— {0} 장 더 선택하세요": "— เลือกเพิ่มอีก {0} ใบ",
@@ -246,6 +246,7 @@
   "🌍 {0} 언어 준비 중입니다!": "🌍 ภาษา {0} กำลังเตรียม!",
   "🌍 언어 선택": "🌍 เลือกภาษา",
   "🌐 WLD 송금 주소 (Optimism Mainnet)": "🌐 ที่อยู่รับ WLD (Optimism Mainnet)",
+  "🌐 WLD 송금 주소 (World Chain · Optimism)": "🌐 ที่อยู่รับ WLD (World Chain · Optimism)",
   "🎉 가입 완료! 환영합니다": "🎉 สมัครเสร็จแล้ว! ยินดีต้อนรับ",
   "🎉 가입 완료! 환영합니다!": "🎉 สมัครเสร็จแล้ว! ยินดีต้อนรับ!",
   "🎉 가입하기": "🎉 สมัคร",
@@ -1188,6 +1189,7 @@
   "WLD_LOTTO_증서_": "WLD_LOTTO_Certificate_",
   "WLD_LOTTO_증서.png": "WLD_LOTTO_Certificate.png",
   "WLD_LOTTO_증서{0}": "WLD_LOTTO_Certificate{0}",
+  "WLD는 World Chain과 Optimism 모두 받습니다 — World App에서 그대로 보내도 됩니다": "รับ WLD ทั้งบน World Chain และ Optimism — ส่งจาก World App ได้เลย",
   "XRP = 응모권": " XRP = ตั๋ว ",
   "XRP 당첨금은 서명 청구를 지원하지 않습니다 — 운영자에게 문의하세요": "เงินรางวัล XRP ไม่รองรับการขอรับด้วยลายเซ็น — กรุณาติดต่อผู้ดูแล",
   "XRP 수신주소 변경": "เปลี่ยนที่อยู่รับ XRP",

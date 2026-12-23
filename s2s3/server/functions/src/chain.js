@@ -1,6 +1,6 @@
 'use strict';
 /**
- * 체인 접근 계층 — Optimism(JSON-RPC) · XRP Ledger(JSON-RPC)
+ * 체인 접근 계층 — Optimism(JSON-RPC) · World Chain(JSON-RPC, 체인 480) · XRP Ledger(JSON-RPC)
  * 서버는 개인키를 갖지 않는다. 읽기 전용 조회만 한다.
  */
 const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
@@ -19,8 +19,8 @@ function makeChain(opts) {
       return await r.json();
     } finally { clearTimeout(timer); }
   }
-  async function evm(method, params) {
-    const j = await post(opts.evmRpcUrl, { jsonrpc: '2.0', id: ++rpcId, method, params });
+  async function evm(method, params, url) {
+    const j = await post(url || opts.evmRpcUrl, { jsonrpc: '2.0', id: ++rpcId, method, params });
     if (j.error) throw new Error('EVM RPC ' + method + ': ' + (j.error.message || JSON.stringify(j.error)));
     return j.result;
   }
@@ -35,6 +35,13 @@ function makeChain(opts) {
     evmGetLogs: (q) => evm('eth_getLogs', [{ address: q.address, topics: q.topics, fromBlock: hex(q.fromBlock), toBlock: hex(q.toBlock) }]),
     evmGetReceipt: (txHash) => evm('eth_getTransactionReceipt', [txHash]),
     evmCall: (to, data) => evm('eth_call', [{ to, data }, 'latest']),
+    /* World Chain — 같은 EVM 규칙, 접속 주소만 다름. wcRpcUrl 이 없으면 이 메서드들이 없다(기능 꺼짐) */
+    ...(opts.wcRpcUrl ? {
+      wcBlockNumber: async () => parseInt(await evm('eth_blockNumber', [], opts.wcRpcUrl), 16),
+      wcGetLogs: (q) => evm('eth_getLogs', [{ address: q.address, topics: q.topics, fromBlock: hex(q.fromBlock), toBlock: hex(q.toBlock) }], opts.wcRpcUrl),
+      wcGetReceipt: (txHash) => evm('eth_getTransactionReceipt', [txHash], opts.wcRpcUrl),
+      wcCall: (to, data) => evm('eth_call', [{ to, data }, 'latest'], opts.wcRpcUrl)
+    } : {}),
     xrpValidatedLedger: async () => (await xrpl('ledger', { ledger_index: 'validated' })).ledger_index,
     xrpAccountTx: (q) => xrpl('account_tx', { account: q.account, ledger_index_min: q.min, ledger_index_max: q.max == null ? -1 : q.max, forward: true, limit: 200, marker: q.marker }),
     xrpTx: (hash) => xrpl('tx', { transaction: hash, binary: false })
@@ -45,12 +52,14 @@ function makeChain(opts) {
  * ERC-20 Transfer 로그 → 입금 레코드. 조건을 하나라도 벗어나면 null.
  * 토큰 컨트랙트 주소를 반드시 확인한다 — 가짜 토큰이 같은 이벤트를 내보낼 수 있다.
  */
-function parseEvmTransfer(log, cfg) {
+function parseEvmTransfer(log, cfg, net) {
   if (!log || log.removed) return null;
   const t = log.topics || [];
   if (t.length !== 3 || String(t[0]).toLowerCase() !== TRANSFER_TOPIC) return null;
   const token = String(log.address || '').toLowerCase();
-  const coin = ['WLD', 'USDT'].find(c => cfg.tokens[c].address === token);
+  const wc = net === 'wc';   /* World Chain 에서는 WLD(wcAddress)만 인정. USDT 는 Optimism 만 */
+  const coin = wc ? (cfg.tokens.WLD.wcAddress && cfg.tokens.WLD.wcAddress === token ? 'WLD' : null)
+                  : ['WLD', 'USDT'].find(c => cfg.tokens[c].address === token);
   if (!coin) return null;
   if (!cfg.treasuryEvm || topicToAddr(t[2]) !== cfg.treasuryEvm.toLowerCase()) return null;
   if (!/^0x[0-9a-fA-F]{1,64}$/.test(String(log.data || ''))) return null;
@@ -59,7 +68,8 @@ function parseEvmTransfer(log, cfg) {
   const li = parseInt(log.logIndex, 16), bn = parseInt(log.blockNumber, 16);
   if (!/^0x[0-9a-fA-F]{64}$/.test(String(log.transactionHash)) || !(li >= 0) || !(bn > 0)) return null;
   const txHash = log.transactionHash.toLowerCase();
-  return { id: 'evm_' + txHash + '_' + li, chain: 'evm', coin, from: topicToAddr(t[1]), amountAtomic: value.toString(), txHash, logIndex: li, block: bn };
+  /* chain 은 'evm' 그대로(지갑 주인 찾기·미매칭 재처리가 같은 EVM 주소 장부를 쓴다). 체인 구분은 network + id 접두어 */
+  return { id: (wc ? 'wc_' : 'evm_') + txHash + '_' + li, chain: 'evm', network: wc ? 'wc' : 'op', coin, from: topicToAddr(t[1]), amountAtomic: value.toString(), txHash, logIndex: li, block: bn };
 }
 
 /**
